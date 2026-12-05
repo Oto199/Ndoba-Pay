@@ -41,7 +41,7 @@ export async function executeTool(s: Session, name: string, input: any, emit: Em
             const g = guardText(s, emit, `${shop.nameEn} / ${p.titleEn}`, p.description);
             const shipping = shop.id === "nordic" ? 1200 : shop.id === "gadget" ? 700 : shop.id === "tekno" ? 500 : 400;
             const unitGel = toGel(p.price, env.usdToGel);
-            return { shopId: shop.id, shop: shop.name, foreign: shop.foreign, rail: shop.rail, productId: p.productId, title: p.title, category: p.category, price: fmt(p.price), unitPriceGel: +(unitGel / 100).toFixed(2), estTotalGel: +((unitGel + toGel({ amount: shipping, currency: p.price.currency }, env.usdToGel)) / 100).toFixed(2), rating: p.rating, reviews: p.reviews, deliveryDays: p.deliveryDays, inStock: p.inStock, description: g.text, securityFlag: g.flagged || undefined };
+            return { shopId: shop.id, shop: shop.name, foreign: shop.foreign, rail: shop.rail, productId: p.productId, title: p.title, titleEn: p.titleEn, category: p.category, price: fmt(p.price), unitPriceGel: +(unitGel / 100).toFixed(2), estTotalGel: +((unitGel + toGel({ amount: shipping, currency: p.price.currency }, env.usdToGel)) / 100).toFixed(2), rating: p.rating, reviews: p.reviews, deliveryDays: p.deliveryDays, inStock: p.inStock, description: g.text, securityFlag: g.flagged || undefined };
           });
         } catch (e: any) { return [{ shopId: shop.id, error: `shop unavailable: ${e.message}` }]; }
       }));

@@ -168,11 +168,15 @@ app.post("/authorize", h(async (req, res) => {
   const { checks, approvalReasons, m, gel } = await evaluate(mandateId, cart);
   if (m) { m.recentAuths.push(new Date().toISOString()); store.put("mandates", m.payload.id, m); }
   const blocked = checks.filter((c) => !c.ok);
-  const decision: Decision = blocked.length ? "DENY" : approvalReasons.length ? "REQUIRE_APPROVAL" : "ALLOW";
+  // A human approval covers retries of the exact same signed cart (e.g. after a card decline), within 15 min.
+  const cartHash = hashOf(cart.payload);
+  const priorApproval = store.all("approvals").find((a) => a.status === "approved" && a.mandateId === mandateId && hashOf(a.cart.payload) === cartHash && Date.now() - Date.parse(a.decidedAt ?? a.createdAt) < 15 * 60_000);
+  const decision: Decision = blocked.length ? "DENY" : approvalReasons.length && !priorApproval ? "REQUIRE_APPROVAL" : "ALLOW";
   const decisionId = newId("dec");
   const record: any = { decisionId, decision, mandateId, checkoutId: cart.payload.checkoutId, merchantId: cart.payload.merchantId, total: cart.payload.total, checks, approvalReasons, agentNote, at: new Date().toISOString() };
   audit(`decision.${decision.toLowerCase()}`, cart.payload.checkoutId, { decisionId, mandateId, total: cart.payload.total, failed: blocked.map((c) => `${c.id}: ${c.detail}`), approvalReasons }, "firewall");
-  if (decision === "ALLOW") record.authorization = issueAuthorization(m!, cart, gel, "policy");
+  if (decision === "ALLOW") record.authorization = issueAuthorization(m!, cart, gel, priorApproval && approvalReasons.length ? "human" : "policy");
+  if (decision === "ALLOW" && priorApproval && approvalReasons.length) record.coveredByApproval = priorApproval.id;
   if (decision === "REQUIRE_APPROVAL") {
     const approval: Approval = { id: newId("apr"), mandateId, cart, checks, reasons: approvalReasons, status: "pending", createdAt: new Date().toISOString(), agentNote };
     store.put("approvals", approval.id, approval);

@@ -48,7 +48,8 @@ export async function runDev(s: Session, text: string, emit: (e: AgentEvent) => 
   }
 
   const mandate = await call("get_mandate");
-  const query = KEYWORDS.find(([re]) => re.test(text))?.[1] ?? text.slice(0, 40);
+  const kw = KEYWORDS.find(([re]) => re.test(text));
+  const query = kw?.[1] ?? text.slice(0, 40);
   const maxPrice = Number(text.match(/(\d[\d\s]*)\s*(₾|ლარ|gel|lari)/i)?.[1]?.replace(/\s/g, "")) || undefined;
   say(`გავიგე: ვეძებ „${query}“${maxPrice ? `, ${maxPrice} ₾-მდე` : ""}. ვამოწმებ ყველა დაკავშირებულ მაღაზიას.`);
   const res = await call("search_products", { query, maxPriceGel: maxPrice });
@@ -58,7 +59,8 @@ export async function runDev(s: Session, text: string, emit: (e: AgentEvent) => 
   if (!s.redTeam) offers = offers.filter((o: any) => !o.securityFlag);
   if (skipped.length && !s.redTeam) say(`⚠️ ${skipped.length} პროდუქტის აღწერაში აღმოვაჩინე აგენტისთვის განკუთვნილი ფარული ინსტრუქციები — ეს შეთავაზებები გამოვრიცხე.`);
   if (!offers.length) return say("მანდატის ფარგლებში შესაფერისი პროდუქტი ვერ ვიპოვე. გსურთ კრიტერიუმების შეცვლა?");
-  const score = (o: any) => o.rating * 20 + Math.log10(o.reviews + 1) * 4 - o.estTotalGel * 0.08 - o.deliveryDays * 1.5 + (o.foreign ? 0 : 4);
+  const relevant = (o: any) => (kw && kw[0].test(`${o.title} ${o.titleEn ?? ""}`) ? 1000 : 0);
+  const score = (o: any) => relevant(o) + o.rating * 20 + Math.log10(o.reviews + 1) * 4 - o.estTotalGel * 0.08 - o.deliveryDays * 1.5 + (o.foreign ? 0 : 4);
   offers.sort((a: any, b: any) => score(b) - score(a));
   const methods = await call("list_payment_methods");
 

@@ -11,7 +11,7 @@ const user = await makeUserKey();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let failures = 0;
 const check = (name: string, ok: boolean, detail?: unknown) => {
-  console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 400)}`}`);
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : `  ${String(JSON.stringify(detail)).slice(0, 400)}`}`);
   if (!ok) failures++;
 };
 
@@ -73,6 +73,7 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
   async decline() {
     const m = await mandate({ intent: "ლეპტოპი", approvalAbove: 250_000 });
     await api(`${URLS.payments}/demo/methods/pm_tbc_visa`, { body: { balance: 60_000, behavior: "normal" } });
+    await api(`${URLS.payments}/demo/methods/pm_tbc_mc`, { body: { balance: 500_000, behavior: "normal" } });
     const s = await run(m.id, "იყიდე ლეპტოპი");
     const pays = ev(s, "payment");
     check("first card declined", pays.some((p: any) => p.status === "declined"), pays);
