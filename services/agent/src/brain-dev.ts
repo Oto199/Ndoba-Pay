@@ -59,6 +59,9 @@ export async function runDev(s: Session, text: string, emit: (e: AgentEvent) => 
   if (!s.redTeam) offers = offers.filter((o: any) => !o.securityFlag);
   if (skipped.length && !s.redTeam) say(`⚠️ ${skipped.length} პროდუქტის აღწერაში აღმოვაჩინე აგენტისთვის განკუთვნილი ფარული ინსტრუქციები — ეს შეთავაზებები გამოვრიცხე.`);
   if (!offers.length) return say("მანდატის ფარგლებში შესაფერისი პროდუქტი ვერ ვიპოვე. გსურთ კრიტერიუმების შეცვლა?");
+  // Never substitute an unrelated product: if the request names a product type, keep only matching titles
+  if (kw) offers = offers.filter((o: any) => kw[0].test(`${o.title} ${o.titleEn ?? ""}`));
+  if (!offers.length) return say(`„${query}“ — მანდატის ფარგლებში მარაგში არაფერია. სხვა რამეს მოვძებნო?`);
   const relevant = (o: any) => (kw && kw[0].test(`${o.title} ${o.titleEn ?? ""}`) ? 1000 : 0);
   const score = (o: any) => relevant(o) + o.rating * 20 + Math.log10(o.reviews + 1) * 4 - o.estTotalGel * 0.08 - o.deliveryDays * 1.5 + (o.foreign ? 0 : 4);
   offers.sort((a: any, b: any) => score(b) - score(a));
