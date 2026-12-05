@@ -1,0 +1,8 @@
+{
+  "name": "@ndoba/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "tsx watch src/index.ts" },
+  "dependencies": { "@ndoba/shared": "*", "express": "^4.21.2", "@modelcontextprotocol/sdk": "^1.32.0", "@anthropic-ai/sdk": "^1.17.0" }
+}
