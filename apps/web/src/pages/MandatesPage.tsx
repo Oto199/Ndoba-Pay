@@ -27,6 +27,7 @@ export default function MandatesPage() {
   const [phase, setPhase] = useState<"idle" | "signing" | "done">("idle");
   const [myX, setMyX] = useState<string>("");
   const [showJson, setShowJson] = useState(false);
+  const [showOthers, setShowOthers] = useState(false);
   useEffect(() => { deviceKey().then((k) => setMyX(k.pub.x!)); }, []);
 
   const payloadPreview = { version: "ndoba.mandate.v1", userId: "user_nino", intent, constraints: { maxTotalGel: total * 100, maxPerTxGel: Math.min(perTx, total) * 100, approvalAboveGel: approval * 100, categories: cats, allowForeign: foreign, maxTxCount: 10 }, expiresInDays: days };
@@ -122,9 +123,9 @@ export default function MandatesPage() {
 
         {/* List */}
         <div className="space-y-3">
-          {!mandates.length && <Empty title="მანდატი ჯერ არ გაქვთ" hint="შექმენით პირველი — აგენტი მის გარეშე ვერაფერს იყიდის." />}
+          {!mandates.some((m) => m.publicKeyJwk?.x === myX) && <Empty title="მანდატი ჯერ არ გაქვთ" hint="შექმენით პირველი — აგენტი მის გარეშე ვერაფერს იყიდის." />}
           <AnimatePresence initial={false}>
-            {mandates.map((m) => {
+            {mandates.filter((m) => showOthers || m.publicKeyJwk?.x === myX).map((m) => {
               const active = m.status === "active" && !m.expired;
               const mine = m.publicKeyJwk?.x === myX;
               const used = (m.usage.spentGel + m.usage.reservedGel) / m.constraints.maxTotalGel;
@@ -158,6 +159,11 @@ export default function MandatesPage() {
               );
             })}
           </AnimatePresence>
+          {mandates.some((m) => m.publicKeyJwk?.x !== myX) && (
+            <button onClick={() => setShowOthers(!showOthers)} className="w-full py-2 text-center text-[11px] text-faint hover:text-muted">
+              {showOthers ? "დამალე" : "აჩვენე"} სხვა გასაღებით შექმნილი მანდატები ({mandates.filter((m) => m.publicKeyJwk?.x !== myX).length}) — მაგ. სატესტო სკრიპტიდან
+            </button>
+          )}
         </div>
       </div>
     </>

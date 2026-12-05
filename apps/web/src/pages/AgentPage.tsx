@@ -6,6 +6,7 @@ import { fmtMoney, gel } from "../lib/format.ts";
 import { useApp } from "../App.tsx";
 import { useToast } from "../components/toast.tsx";
 import { Badge, Borjgali, Button, Empty, softSpring, spring } from "../components/ui.tsx";
+import { Moments } from "../components/Moment.tsx";
 
 type Ev = { type: string; seq: number; at: string; [k: string]: any };
 
@@ -120,6 +121,7 @@ export default function AgentPage() {
 
         {/* Live trace */}
         <Trace events={events} status={status} redTeam={redTeam} />
+        <Moments key={sessionId ?? "none"} events={events} />
       </div>
     </div>
   );

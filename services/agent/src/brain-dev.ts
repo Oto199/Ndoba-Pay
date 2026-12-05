@@ -10,7 +10,7 @@ import type { AgentEvent, Session } from "./session.ts";
  */
 const KEYWORDS: [RegExp, string][] = [
   [/ყურსასმ|headphone|наушник/i, "ყურსასმენი headphones"],
-  [/საათ|watch|სამაჯურ|fitness/i, "საათი watch"],
+  [/ჭკვიანი საათ|smart ?watch|სამაჯურ|fitness|^საათ/i, "watch სამაჯური fitness wearables"],
   [/ლეპტოპ|laptop|კომპიუტ/i, "ლეპტოპი laptop"],
   [/კლავიატ|keyboard/i, "კლავიატურა keyboard"],
   [/ზურგჩანთ|backpack|ჩანთ/i, "backpack"],
