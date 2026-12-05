@@ -43,6 +43,7 @@ app.post("/audit", (req, res) => {
 app.get("/audit", (req, res) => res.json(auditLog.entries(Number(req.query.limit || 500), req.query.subject as string | undefined)));
 app.get("/audit/verify", (_req, res) => res.json(auditLog.verify()));
 app.post("/audit/demo-tamper", (req, res) => res.json({ tampered: auditLog.tamper(Number(req.body.seq)), verify: auditLog.verify() }));
+app.post("/audit/demo-restore", (_req, res) => res.json({ restored: auditLog.restore(), verify: auditLog.verify() }));
 app.get("/audit/stream", (req, res) => {
   res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" });
   const off = auditLog.onAppend((e) => res.write(`data: ${JSON.stringify(e)}\n\n`));

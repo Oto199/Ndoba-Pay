@@ -39,4 +39,11 @@ export class AuditLog {
     this.store.save();
     return true;
   }
+  /** Demo only: undo tamper() so the chain verifies again. */
+  restore() {
+    let n = 0;
+    for (const e of this.list()) if ((e.data as any)?.tampered) { const { tampered, ...rest } = e.data as any; e.data = rest; n++; }
+    this.store.save();
+    return n;
+  }
 }
