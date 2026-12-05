@@ -1,8 +1,31 @@
 # Progress
 
-## Log
-- 03:24 Started. Repo created, plan written.
+## ☀️ Morning summary (read this first)
+**Status: all 5 required demo scenarios work end-to-end, in the UI and in the automated suite (`npm run scenarios`, all checks passing).**
+
+- **Run it:** `npm install` → `npm run dev` → open http://localhost:5173. On **მანდატები**, click **ხელმოწერა და გააქტიურება** to sign a mandate in the browser. Then on **აგენტი**, click any scenario card.
+- **Built:**
+  - 5 separate services plus a React UI:
+    - agent: Claude tool loop with MCP clients
+    - merchants: 4 MCP servers, 3 Georgian shops in ₾ and 1 foreign shop in nUSD
+    - independent firewall: mandates, 17 policy checks, injection scanner, approvals, hash-chained audit log
+    - payments: TBC TPay sandbox adapter and mock, Solana devnet and simulated rails, webhooks, refunds, single-use proofs
+    - post-purchase: photo check, auto refund, dispute packet
+  - AP2-style signed mandates, carts and authorizations.
+  - README with the architecture diagram, security model, tradeoffs, error handling, scaling, and real vs mock.
+- **Working without keys:** no `ANTHROPIC_API_KEY` yet, so the agent runs in a clearly labelled **DEV MODE** rule-based planner, using the same tools and protocol. TBC uses the mock rail and Solana the simulated rail, both with the same interfaces as the real ones.
+- **To switch to real:** see "Needs from you" below. No code changes are needed, only `.env` plus the Solana setup.
 
 ## Needs from you (skipped overnight)
-- `ANTHROPIC_API_KEY` — real agent reasoning + vision photo check (dev planner used meanwhile).
-- TBC sandbox credentials (developers.tbcbank.ge) — mock adapter with the same interface used meanwhile.
+1. **`ANTHROPIC_API_KEY`** in `.env`. It switches on the real Claude agent (claude-opus-5-5), the Haiku injection second opinion, and Opus vision for delivery photos. Afterwards run `npm run scenarios` again: the Claude path is written but **not yet tested live**.
+2. **TBC sandbox credentials** from developers.tbcbank.ge: `TBC_API_KEY`, `TBC_CLIENT_ID`, `TBC_CLIENT_SECRET` (and `TBC_API_BASE` if it differs). `TbcSandboxRail` is untested against the live sandbox.
+3. **Solana devnet SOL.** The RPC airdrop faucet is closed (HTTP 410) and the web faucet has a CAPTCHA, so I could not automate it. Send devnet SOL to the payer wallet **FAxKvR2CMoMT7cDXNFQdKCVmvqF434C436uSpRGkNNaz** at https://faucet.solana.com, then run `npm run setup:solana` again. It creates the nUSD mint and balances, and the devnet rail switches on after a restart.
+4. Git identity: set **repo-local** only (`Ndoba Pay Team <team@ndoba.local>`). Change it if you want your name on the commits. Nothing has been pushed anywhere.
+
+## Log
+- 03:24 Started. Repo created, plan written.
+- 03:3x M0–M3: shared lib, merchants (MCP + UCP manifest), firewall, payments. Solana faucet blocked, so the simulated rail is used.
+- 03:40 M4–M5: agent service (Claude loop + dev planner, SSE) and post-purchase service.
+- 03:42 M6: scenario suite. Fixed dev-planner relevance (it had bought a charger instead of a laptop) and let a human approval cover retries of the same cart after a card decline. All 7 scenarios pass.
+- 03:53 M7: React web app with all screens wired. Checked in the browser: mandate signing in the browser, happy path, the human approval sheet with device signature, firewall and audit, payments, disputes, shops. Fixed a device-key race (StrictMode generated 2 keys) and translucent cards (CSS layer order).
+- 03:55 M9: README written.

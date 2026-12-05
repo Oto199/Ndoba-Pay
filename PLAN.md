@@ -20,13 +20,13 @@ and post-purchase refunds/disputes.
 | `apps/web` | 5173 | React + Vite + Tailwind + Framer Motion: mandate builder (signs in browser), agent chat & live timeline, approvals inbox, audit log viewer (chain verification), orders/payments, refunds/disputes, scenario launcher. |
 
 ## Milestones
-- [ ] M0 Scaffold monorepo, shared package (types, crypto, money, store, audit chain)
-- [ ] M1 Merchants MCP (catalogs, search, checkout session, complete, order, refund request)
-- [ ] M2 Firewall (mandates, policy, injection scan, approvals, audit, authorizations)
-- [ ] M3 Payments (TBC mock+sandbox adapter, Solana devnet + fallback, webhooks, refunds, replay protection)
-- [ ] M4 Agent (Claude tool loop, MCP clients, SSE events, dev planner)
-- [ ] M5 Post-purchase (photo check, auto refund, dispute packet)
-- [ ] M6 Scenario test script: happy path, over-budget approval, injection blocked, decline+recovery, refund
-- [ ] M7 Web UI functional (all screens wired)
-- [ ] M8 Design polish: Framer Motion animations, Georgian-flavoured premium look
-- [ ] M9 README (architecture diagram, tradeoffs, errors, scaling, setup, real vs mock), final summary
+- [x] M0 Scaffold monorepo, shared package (types, crypto, money, store, audit chain)
+- [x] M1 Merchants MCP (catalogs, search, checkout session, complete, order, refund request)
+- [x] M2 Firewall (mandates, policy, injection scan, approvals, audit, authorizations)
+- [x] M3 Payments (TBC mock+sandbox adapter, Solana devnet + fallback, webhooks, refunds, replay protection)
+- [x] M4 Agent (Claude tool loop, MCP clients, SSE events, dev planner)
+- [x] M5 Post-purchase (photo check, auto refund, dispute packet)
+- [x] M6 Scenario test script: happy path, over-budget approval, injection blocked, decline+recovery, refund
+- [x] M7 Web UI functional (all screens wired)
+- [~] M8 Design polish: Framer Motion animations, Georgian-flavoured premium look
+- [x] M9 README (architecture diagram, tradeoffs, errors, scaling, setup, real vs mock), final summary
