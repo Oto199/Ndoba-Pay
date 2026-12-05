@@ -7,6 +7,7 @@ import { useApp } from "../App.tsx";
 import { useToast } from "../components/toast.tsx";
 import { Badge, Borjgali, Button, Empty, softSpring, spring } from "../components/ui.tsx";
 import { Moments } from "../components/Moment.tsx";
+import { Pipeline } from "../components/Pipeline.tsx";
 
 type Ev = { type: string; seq: number; at: string; [k: string]: any };
 
@@ -96,6 +97,7 @@ export default function AgentPage() {
       <div className="grid min-h-0 grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_440px]">
         {/* Conversation */}
         <div className="card flex min-h-0 flex-col overflow-hidden">
+          {events.length > 0 && <div className="border-b border-line bg-night/30"><Pipeline events={events} running={running} /></div>}
           <Conversation events={events} running={running} brain={info?.brain} onPick={runScenario} />
           <form onSubmit={(e) => { e.preventDefault(); send(text); }} className="border-t border-line bg-night/40 p-3">
             <div className="flex items-end gap-2 rounded-2xl bg-white/[0.03] p-1.5 ring-1 ring-line-strong focus-within:ring-gold-500/50">

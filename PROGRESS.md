@@ -29,3 +29,5 @@
 - 03:42 M6: scenario suite. Fixed dev-planner relevance (it had bought a charger instead of a laptop) and let a human approval cover retries of the same cart after a card decline. All 7 scenarios pass.
 - 03:53 M7: React web app with all screens wired. Checked in the browser: mandate signing in the browser, happy path, the human approval sheet with device signature, firewall and audit, payments, disputes, shops. Fixed a device-key race (StrictMode generated 2 keys) and translucent cards (CSS layer order).
 - 03:55 M9: README written.
+- 03:58 M8 (in progress): cinematic Firewall/decline/purchase overlays, a live trust-pipeline strip, cleaner mandate list. Dev planner no longer substitutes unrelated items. Checked in the browser: red-team injection DENY → recovery (FitBand), decline → backup card. Full scenario suite still passes.
+- Next: refund/dispute flow in the UI, responsive layout, smaller visual details.
