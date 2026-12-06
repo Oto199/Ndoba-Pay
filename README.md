@@ -246,7 +246,7 @@ docs                   screenshots · Georgian demo script · build log
 ## Team 7DEX
 
 - **Otar Kantidze** ([@Oto199](https://github.com/Oto199))
-- **Giorgi Rusishvili**
+- **Giorgi Rusishvili** ([@GioRusishvili](https://github.com/GioRusishvili))
 - **Nikoloz Abulashvili**
 
 > აგენტს ვენდობით არა იმიტომ, რომ ჭკვიანია, არამედ იმიტომ, რომ ყველა ნაბიჯი შემოწმებადია.
