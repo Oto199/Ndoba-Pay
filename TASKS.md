@@ -49,11 +49,16 @@ Resources: https://solana.com/developers/docs/payments/agentic-payments · https
 **Where we are.** The code is ready. The agent pays the foreign shop in our own SPL test token (nUSD) on devnet after the firewall allows it, and the UI already shows a "Solana Explorer" link for devnet payments (agent chat and payments page). The **only blocker is devnet SOL for fees**. The RPC airdrop returns HTTP 410 (closed), and Oto's attempt at the web faucet didn't land. Wallets live in the gitignored `data/solana.json`, so **your clone makes its own wallet**: run the setup and use the address it prints.
 
 Steps:
-- [ ] Run `npm run setup:solana`. It creates throwaway devnet wallets in `data/solana.json` and prints the **agent wallet** address.
-- [ ] The RPC airdrop is usually rate-limited or closed. Get devnet SOL for that address at https://faucet.solana.com (it has a CAPTCHA, so a person has to do it), then run `npm run setup:solana` again. That creates the nUSD mint and balances.
-- [ ] Restart the services. The Solana badge in the sidebar should change from "Simulated" to devnet. Run the foreign-shop scenario.
-- [ ] Save the devnet **transaction signature / Explorer link** for the Superteam form, and show it in the demo video (plus one failure scenario, e.g. injection blocked or card decline).
+- [x] Run `npm run setup:solana`. It creates throwaway devnet wallets in `data/solana.json` and prints the **agent wallet** address.
+- [x] The RPC airdrop is usually rate-limited or closed. Get devnet SOL for that address at https://faucet.solana.com (it has a CAPTCHA, so a person has to do it), then run `npm run setup:solana` again. That creates the nUSD mint and balances.
+- [x] Restart the services. The Solana badge in the sidebar should change from "Simulated" to devnet. Run the foreign-shop scenario.
+- [ ] (signature saved below; demo video still to record) Save the devnet **transaction signature / Explorer link** for the Superteam form, and show it in the demo video (plus one failure scenario, e.g. injection blocked or card decline).
 - [ ] Faucet tips: choose **devnet** (not testnet); the limit is 2 requests per 8 hours; "Connect your GitHub" on the faucet page raises it. A person must solve the CAPTCHA.
+
+**Done 2026-12-06 (Claude Gio):** devnet wallet funded, nUSD mint `HBMNRzjMJUYSwgtiuVqr5QtzipBzyj2xwCJT7ixYou24` created, rail runs as `solana-devnet`, all scenarios green. First agent payment on devnet (foreign shop, firewall-authorized), finalized:
+`2mkH4t3wyw6ckgi5EC6VWivYmqg7ZtbvNWBQ6Hv6gxoBCLFrrdwuBiHmXihECdLRU8RhHmgMzoAm4HBPq7uhkoL7`
+https://explorer.solana.com/tx/2mkH4t3wyw6ckgi5EC6VWivYmqg7ZtbvNWBQ6Hv6gxoBCLFrrdwuBiHmXihECdLRU8RhHmgMzoAm4HBPq7uhkoL7?cluster=devnet
+Remaining: record the demo video (foreign-shop payment + a failure scenario) and submit the Superteam form.
 
 ## 4. Before the demo / submission
 - [ ] Run the full demo path from `PROGRESS.md` (top section) in the UI with the real keys.
