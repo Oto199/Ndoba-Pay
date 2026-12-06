@@ -90,7 +90,10 @@ export async function executeTool(s: Session, name: string, input: any, emit: Em
       const auth: SignedAuthorization | undefined = s.authorizations[input.authId];
       if (!auth) throw new Error("Unknown authId — request_payment_authorization first");
       let p = await api(`${URLS.payments}/payments`, { body: { authorization: auth, methodId: input.methodId } });
-      for (let i = 0; i < 30 && p.status === "pending"; i++) { await sleep(700); p = await api(`${URLS.payments}/payments/${p.id}`); }
+      // Real TBC returns an approval link where the user confirms the payment on the bank's page: show it and wait up to ~5 min.
+      if (p.status === "pending" && p.approvalUrl) emit({ type: "payment", status: "pending", paymentId: p.id, method: p.methodLabel, amount: p.amount, mode: p.mode, approvalUrl: p.approvalUrl });
+      const polls = p.approvalUrl ? 300 : 30;
+      for (let i = 0; i < polls && p.status === "pending"; i++) { await sleep(p.approvalUrl ? 1000 : 700); p = await api(`${URLS.payments}/payments/${p.id}`); }
       emit({ type: "payment", status: p.status, paymentId: p.id, method: p.methodLabel, amount: p.amount, declineCode: p.declineCode, mode: p.mode, explorerUrl: p.explorerUrl });
       return { paymentId: p.id, status: p.status, declineCode: p.declineCode, bankMessage: p.message, method: p.methodLabel, rail: p.rail, mode: p.mode, approvalUrl: p.approvalUrl, explorerUrl: p.explorerUrl };
     }

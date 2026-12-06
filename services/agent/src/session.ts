@@ -10,7 +10,7 @@ export type AgentEvent =
   | { type: "security"; level: "warn" | "block"; text: string; data?: unknown }
   | { type: "firewall"; decision: string; checks: unknown[]; approvalReasons: string[]; approvalId?: string; checkoutId: string; total: unknown }
   | { type: "approval"; status: string; approvalId: string }
-  | { type: "payment"; status: string; paymentId: string; method: string; amount: unknown; declineCode?: string; mode?: string; explorerUrl?: string }
+  | { type: "payment"; status: string; paymentId: string; method: string; amount: unknown; declineCode?: string; mode?: string; explorerUrl?: string; approvalUrl?: string }
   | { type: "order"; orderId: string; shopId: string; total: unknown; status: string }
   | { type: "status"; status: Session["status"]; detail?: string }
   | { type: "error"; text: string };

@@ -35,7 +35,7 @@ export class TbcSandboxRail implements PaymentRail {
   private map(j: any): ChargeResult {
     const s = String(j.status || "").toLowerCase();
     const status = s === "succeeded" ? "succeeded" : ["failed", "expired", "declined"].includes(s) ? "declined" : "pending";
-    return { status, providerRef: j.payId, declineCode: status === "declined" ? s : undefined, message: j.resultCode || j.status, approvalUrl: j.links?.find((l: any) => l.rel === "approval_url")?.uri };
+    return { status, providerRef: j.payId, declineCode: status === "declined" ? j.resultCode || s : undefined, message: j.userMessage || j.resultCode || j.status, approvalUrl: j.links?.find((l: any) => l.rel === "approval_url")?.uri };
   }
   async charge(req: ChargeRequest): Promise<ChargeResult> {
     const total = req.amount.amount / 100;

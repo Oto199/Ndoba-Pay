@@ -214,6 +214,7 @@ function Bubble({ e }: { e: Ev }) {
     <InlineCard tone={e.status === "succeeded" ? "vine" : e.status === "declined" ? "danger" : "muted"} icon={<CreditCard size={16} />} title={`${e.status === "succeeded" ? "გადახდილია" : e.status === "declined" ? "უარყოფილია" : e.status} · ${fmtMoney(e.amount)} · ${e.method}`}>
       <span className="text-muted">{e.mode}{e.declineCode ? ` · ${e.declineCode}` : ""}</span>
       {e.explorerUrl && <a href={e.explorerUrl} target="_blank" className="ml-2 inline-flex items-center gap-1 text-gold-400 hover:underline">Explorer <ExternalLink size={11} /></a>}
+      {e.status === "pending" && e.approvalUrl && <a href={e.approvalUrl} target="_blank" rel="noreferrer" className="ml-2 inline-flex items-center gap-1 text-gold-400 hover:underline">დაადასტურეთ TBC-ის გვერდზე <ExternalLink size={11} /></a>}
     </InlineCard>
   );
   if (e.type === "order") return <InlineCard tone="vine" icon={<Package size={16} />} title={`შეკვეთა ${e.orderId} · ${fmtMoney(e.total)}`}><span className="text-muted">სტატუსი: {e.status} — კურიერს თვალს ვადევნებ</span></InlineCard>;

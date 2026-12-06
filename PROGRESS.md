@@ -36,7 +36,7 @@
 
 ## Needs from you (skipped overnight)
 1. ~~**LLM: we use DeepSeek, not Anthropic.**~~ Done 2026-12-06 (Claude Gio): see the log.
-2. **TBC sandbox credentials** from developers.tbcbank.ge: `TBC_API_KEY`, `TBC_CLIENT_ID`, `TBC_CLIENT_SECRET` (and `TBC_API_BASE` if it differs). `TbcSandboxRail` is untested against the live sandbox.
+2. ~~**TBC sandbox credentials**~~ Decided 2026-12-06: mock only, no TBC merchant account (see `TASKS.md` #2).
 3. **Solana devnet SOL.** The RPC airdrop faucet is closed (HTTP 410) and the web faucet has a CAPTCHA, so I could not automate it. Send devnet SOL to the payer wallet **FAxKvR2CMoMT7cDXNFQdKCVmvqF434C436uSpRGkNNaz** at https://faucet.solana.com, then run `npm run setup:solana` again. It creates the nUSD mint and balances, and the devnet rail switches on after a restart.
 4. Git identity: set **repo-local** only (`Ndoba Pay Team <team@ndoba.local>`). Change it if you want your name on the commits. Nothing has been pushed anywhere.
 
@@ -62,3 +62,4 @@
   - Surprise 3: DeepSeek vision noticed the demo courier photos are illustrations and hedged (conf 0.62, needs_review). The vision prompt now says the sandbox renders photos as illustrations, and states an explicit wrong-item rule. Also, "intact box but wrong contents" (`condition ok`, `matchesOrder false`) is now treated as `wrong_item`; before, it closed as fine.
   - Agent's first line came out in English, so the system prompt now requires Georgian for every message, with an example opener.
   - Results: all 20 checks pass on DeepSeek (about 3 min for the full suite, about 18 s for the happy path) and in DEV MODE (key blanked). Vision spot check: ok → closed_ok, damaged → refunded, wrong item → refunded or needs_review (conf 0.78–0.9). A full suite run costs about $0.01–0.02.
+- 2026-12-06 **TBC: mock only.** TBC E-Commerce has no self-service sandbox (credentials need a registered TBC merchant; testing is the live API capped at 100 GEL, with no documented test cards), and we have no merchant account. Kept `TbcMockRail`. Prepared `TbcSandboxRail` in case credentials appear: it passes TBC's `resultCode` as the decline reason, and the agent shows TBC's approval link (3-D Secure) in the chat and waits up to 5 min for it.

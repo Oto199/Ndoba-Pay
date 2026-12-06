@@ -23,8 +23,8 @@ Either way:
 - [x] Run `npm run scenarios` with the key set. All checks should pass, including **injection blocked**: the firewall must still DENY even if the LLM is fooled.
 - [x] Update `README.md` ("Real vs mock" table and setup) and `PROGRESS.md`.
 
-## 2. ✅ TBC (GEL payments): demo uses the mock rail (decided 2026-12-06)
-No self-service TBC e-commerce sandbox exists: client_id/secret need a registered TBC merchant company, and the "testing" mode is the live API (real cards). We had no one to contact in time, so the demo uses the labelled **Mock TPay** rail, which covers payments, declines, callbacks and refunds. A BIS-sandbox bank-transfer rail was considered and skipped (time). The original brief is kept below.
+## 2. ✅ TBC (GEL payments): mock only — no TBC merchant account (decided 2026-12-06)
+No self-service TBC e-commerce sandbox exists: client_id/secret need a registered TBC merchant company, and the "testing" mode is the live API (real cards). We had no one to contact in time, so the demo uses the labelled **Mock TPay** rail, which covers payments, declines, callbacks and refunds. A BIS-sandbox bank-transfer rail was considered and skipped (time). `TbcSandboxRail` is prepared in case credentials ever appear: it shows TBC's approval link (3-D Secure) in the chat, waits up to 5 min, and passes TBC's decline codes. The original brief is kept below.
 
 - [ ] Get sandbox credentials at https://developers.tbcbank.ge (TPay / e-commerce sandbox). **Sandbox only, never production.**
 - [ ] Put `TBC_API_KEY`, `TBC_CLIENT_ID` and `TBC_CLIENT_SECRET` (and `TBC_API_BASE` if different) in `.env`.
