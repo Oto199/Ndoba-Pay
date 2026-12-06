@@ -31,4 +31,4 @@
 - 03:55 M9: README written.
 - 03:58 M8 (in progress): cinematic Firewall/decline/purchase overlays, a live trust-pipeline strip, cleaner mandate list. Dev planner no longer substitutes unrelated items. Checked in the browser: red-team injection DENY → recovery (FitBand), decline → backup card. Full scenario suite still passes.
 - Next: refund/dispute flow in the UI, responsive layout, smaller visual details.
-- 04:05 Checked in the UI: auto-refund (damaged book, 93 ₾) and dispute (damaged laptop, 1,904 ₾ → needs_review → refund signed by the user). Firewall `policy.budget` correctly blocked a purchase on an exhausted mandate. Fixed cropped delivery photos, removed the blur page transition (it could get stuck in background tabs), and added a responsive icon-rail sidebar below 1024px.
+- 04:02 Checked in the UI: auto-refund (damaged book, 93 ₾) and dispute (damaged laptop, 1,904 ₾ → needs_review → refund signed by the user). Firewall `policy.budget` correctly blocked a purchase on an exhausted mandate. Fixed cropped delivery photos, removed the blur page transition (it could get stuck in background tabs), and added a responsive icon-rail sidebar below 1024px.
