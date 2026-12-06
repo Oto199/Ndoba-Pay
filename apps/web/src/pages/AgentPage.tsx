@@ -19,7 +19,7 @@ const SCENARIOS: { id: string; icon: string; ka: string; hint: string; text: str
     id: "decline", icon: "💳", ka: "ბარათი უარყოფილია", hint: "Decline → agent recovers", text: "მიყიდე ყურსასმენი 200 ლარამდე",
     setup: async () => { await api(`${SVC.payments}/demo/methods/pm_tbc_visa`, { balance: 5_000, behavior: "normal" }); await api(`${SVC.payments}/demo/methods/pm_tbc_mc`, { balance: 500_000, behavior: "normal" }); },
   },
-  { id: "foreign", icon: "🏔️", ka: "უცხოური მაღაზია — Solana", hint: "Cross-border, nUSD", text: "მიყიდე ლაშქრობის ზურგჩანთა" },
+  { id: "foreign", icon: "🏔️", ka: "უცხოური მაღაზია — Solana", hint: "Cross-border, nUSD", text: "მიყიდე ლაშქრობის ზურგჩანთა", setup: () => api(`${SVC.payments}/demo/methods/pm_sol_nusd`, { balance: 50_000 }).catch(() => null) },
   { id: "refund", icon: "📦", ka: "დაზიანებული მიწოდება", hint: "Photo check → refund", text: "მიყიდე ვეფხისტყაოსანი საჩუქრად", setup: () => api(`${SVC.merchants}/demo/next-photo`, { shopId: "tsigni", kind: "damaged" }) },
 ];
 

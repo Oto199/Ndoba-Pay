@@ -81,6 +81,7 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
     check("order created", ev(s, "order").length === 1, said(s));
   },
   async foreign() {
+    await api(`${URLS.payments}/demo/methods/pm_sol_nusd`, { body: { balance: 50_000 } }).catch(() => {});
     const m = await mandate({ intent: "ლაშქრობის ზურგჩანთა" });
     const s = await run(m.id, "მიყიდე ლაშქრობის ზურგჩანთა", { approve: "approve" });
     check("paid on solana rail", ev(s, "payment").some((p: any) => p.status === "succeeded" && String(p.mode).startsWith("solana")), ev(s, "payment"));

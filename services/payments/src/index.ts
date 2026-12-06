@@ -166,6 +166,11 @@ app.post("/payments/:id/refund", h(async (req, res) => {
 app.get("/webhooks", (_req, res) => res.json(store.all("outbox").sort((a, b) => b.at.localeCompare(a.at)).slice(0, 100)));
 // Demo controls: make a card decline / restore it
 app.post("/demo/methods/:id", h(async (req, res) => {
+  if (req.params.id === "pm_sol_nusd" && req.body.balance !== undefined) {
+    if (!(solana instanceof SolanaSimulatedRail)) throw new HttpError(409, "Devnet wallet: top up with npm run setup:solana");
+    solana.topUp(Number(req.body.balance));
+    return res.json({ id: "pm_sol_nusd", balance: Number(req.body.balance) });
+  }
   const m = store.get("methods", req.params.id);
   if (!m) throw new HttpError(404, "Unknown method");
   Object.assign(m, { behavior: req.body.behavior ?? m.behavior, balance: req.body.balance ?? m.balance });

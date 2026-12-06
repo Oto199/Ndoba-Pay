@@ -95,6 +95,8 @@ export class SolanaSimulatedRail implements PaymentRail {
     this.store.save();
     return { status: "succeeded", providerRef: s };
   }
+  /** Demo faucet for the simulated wallet (devnet equivalent: mintTo from our own nUSD mint). */
+  topUp(amount: number) { this.store.data.balances["SIMULATED-AGENT-WALLET"] = amount; this.store.save(); }
   async status(ref: string): Promise<ChargeResult> { return this.store.data.ledger[ref] ? { status: "succeeded", providerRef: ref } : { status: "pending", providerRef: ref }; }
   async refund(ref: string, amount: Money, meta: { paymentId: string; payTo: string }): Promise<RefundResult> {
     const bal = this.store.data.balances;
