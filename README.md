@@ -13,6 +13,7 @@ Every payment is checked by an independent firewall before any money moves.
 ![Solana](https://img.shields.io/badge/Solana-devnet-9945FF?logo=solana&logoColor=white)
 ![DeepSeek](https://img.shields.io/badge/LLM-DeepSeek-4D6BFE)
 ![Tests](https://img.shields.io/badge/E2E%20scenarios-20%2F20%20passing-2ea44f)
+[![License: MIT](https://img.shields.io/badge/License-MIT-DDAA55.svg)](LICENSE)
 
 [**Demo video**](https://drive.google.com/drive/folders/1pndPv3fuKNnBF-IiK_raoMbFeDjMx2y4) ·
 [**Pitch deck**](https://drive.google.com/drive/folders/1o2oU7Xb2mhujwTEhpPrbcXJgJoE7ierh) ·
@@ -250,3 +251,7 @@ Ndoba Pay was built for the **GAIA National AI Hackathon 2026** (agentic payment
 
 > აგენტს ვენდობით არა იმიტომ, რომ ჭკვიანია, არამედ იმიტომ, რომ ყველა ნაბიჯი შემოწმებადია.
 > *We trust the agent not because it's smart, but because every step can be verified.*
+
+## License
+
+[MIT](LICENSE) © 2026 Team 7DEX
