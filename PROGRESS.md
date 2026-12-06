@@ -1,5 +1,7 @@
 # Progress
 
+> **Continuing this project?** Read `CLAUDE.md` first, then `TASKS.md`.
+
 ## ☀️ Morning summary (read this first)
 **Status: all 5 required demo scenarios work end-to-end, in the UI and in the automated suite (`npm run scenarios`, all checks passing).**
 
@@ -13,7 +15,7 @@
     - post-purchase: photo check, auto refund, dispute packet
   - AP2-style signed mandates, carts and authorizations.
   - README with the architecture diagram, security model, tradeoffs, error handling, scaling, and real vs mock.
-- **Working without keys:** no `ANTHROPIC_API_KEY` yet, so the agent runs in a clearly labelled **DEV MODE** rule-based planner, using the same tools and protocol. TBC uses the mock rail and Solana the simulated rail, both with the same interfaces as the real ones.
+- **Working without keys:** no LLM key wired yet (we use DeepSeek, see `TASKS.md`), so the agent runs in a clearly labelled **DEV MODE** rule-based planner, using the same tools and protocol. TBC uses the mock rail and Solana the simulated rail, both with the same interfaces as the real ones.
 - **Design / animations (Framer Motion):**
   - Animated borjgali brand mark, page transitions and layout animations everywhere.
   - Live **trust pipeline** strip (Mandate → MCP shops → Firewall → Bank → Order).
@@ -33,7 +35,7 @@
 - **To switch to real:** see "Needs from you" below. No code changes are needed, only `.env` plus the Solana setup.
 
 ## Needs from you (skipped overnight)
-1. **`ANTHROPIC_API_KEY`** in `.env`. It switches on the real Claude agent (claude-opus-5-5), the Haiku injection second opinion, and Opus vision for delivery photos. Afterwards run `npm run scenarios` again: the Claude path is written but **not yet tested live**.
+1. **LLM: we use DeepSeek, not Anthropic.** The LLM path is written for the Anthropic SDK and still has to be ported to DeepSeek. See `TASKS.md` #1.
 2. **TBC sandbox credentials** from developers.tbcbank.ge: `TBC_API_KEY`, `TBC_CLIENT_ID`, `TBC_CLIENT_SECRET` (and `TBC_API_BASE` if it differs). `TbcSandboxRail` is untested against the live sandbox.
 3. **Solana devnet SOL.** The RPC airdrop faucet is closed (HTTP 410) and the web faucet has a CAPTCHA, so I could not automate it. Send devnet SOL to the payer wallet **FAxKvR2CMoMT7cDXNFQdKCVmvqF434C436uSpRGkNNaz** at https://faucet.solana.com, then run `npm run setup:solana` again. It creates the nUSD mint and balances, and the devnet rail switches on after a restart.
 4. Git identity: set **repo-local** only (`Ndoba Pay Team <team@ndoba.local>`). Change it if you want your name on the commits. Nothing has been pushed anywhere.

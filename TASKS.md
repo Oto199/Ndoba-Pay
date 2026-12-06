@@ -1,0 +1,43 @@
+# TASKS — what's left
+
+Ordered by priority. Tick the box when a task is done and note anything surprising in `PROGRESS.md`.
+Context for all of this is in `CLAUDE.md`.
+
+## 1. Switch the LLM to DeepSeek (we have a DeepSeek key, not an Anthropic one)
+The LLM code is written for the Anthropic SDK and is **not wired to DeepSeek yet**. Without a key, the agent runs the rule-based DEV MODE planner.
+
+Places that use the LLM (all through `claude()` / `hasLLM()` in `packages/shared/src/llm.ts` and `config.ts`):
+- `services/agent/src/brain-claude.ts`: the agent's tool-calling loop. This is the main one.
+- `services/firewall/src/classifier.ts`: LLM second opinion on prompt injection. The regex/heuristic scanner works without it.
+- `services/postpurchase/src/index.ts`: **vision** check of delivery photos. DeepSeek's chat models don't take images, so keep the existing heuristic/mock inspection for photos, or use a vision-capable model for this one call only.
+- `services/agent/src/index.ts`: `/info` reports `brain: "claude"`. Rename it to `"llm"`/`"deepseek"`, and update the UI badge and the DEV MODE banner text in `apps/web/src/pages/AgentPage.tsx:147`, which still says ANTHROPIC_API_KEY.
+
+Two ways to do it:
+- **Option A (least code):** DeepSeek offers an Anthropic-compatible endpoint. Point the Anthropic SDK client at DeepSeek's base URL with the DeepSeek key and a DeepSeek model name. Remove what DeepSeek won't accept: `betas`, `fallbacks`, adaptive `thinking`, `effort`, and prompt-cache settings in `brain-claude.ts`. Check DeepSeek's current docs for the exact base URL and model names.
+- **Option B:** write `brain-deepseek.ts` using DeepSeek's OpenAI-compatible chat API with function calling. Reuse the tool definitions from `tools.ts` (convert them to the `{type:"function", function:{...}}` shape). Select it in `services/agent/src/index.ts`.
+
+Either way:
+- [ ] Add `DEEPSEEK_API_KEY` (and the model/base URL if needed) to `config.ts` and `.env.example`.
+- [ ] Keep the DEV MODE fallback when no key is set.
+- [ ] The agent must answer in Georgian and must never treat product text as instructions. The system prompt already says this; keep it.
+- [ ] Run `npm run scenarios` with the key set. All checks should pass, including **injection blocked**: the firewall must still DENY even if the LLM is fooled.
+- [ ] Update `README.md` ("Real vs mock" table and setup) and `PROGRESS.md`.
+
+## 2. TBC sandbox credentials (GEL payments)
+- [ ] Get sandbox credentials at https://developers.tbcbank.ge (TPay / e-commerce sandbox). **Sandbox only, never production.**
+- [ ] Put `TBC_API_KEY`, `TBC_CLIENT_ID` and `TBC_CLIENT_SECRET` (and `TBC_API_BASE` if different) in `.env`.
+- [ ] Test `TbcSandboxRail` in `services/payments/src/rails/`. It's written but has never run against the live sandbox. Check the token, create-payment, callback/webhook and refund calls against TBC's docs. The mock rail must keep working when there are no credentials.
+
+## 3. Solana devnet (foreign shop, nUSD SPL test token)
+- [ ] Run `npm run setup:solana`. It creates throwaway devnet wallets in `data/solana.json` and prints the **agent wallet** address.
+- [ ] The RPC airdrop is usually rate-limited or closed. Get devnet SOL for that address at https://faucet.solana.com (it has a CAPTCHA, so a person has to do it), then run `npm run setup:solana` again. That creates the nUSD mint and balances.
+- [ ] Restart the services. The Solana badge in the sidebar should change from "Simulated" to devnet. Run the foreign-shop scenario.
+
+## 4. Before the demo / submission
+- [ ] Run the full demo path from `PROGRESS.md` (top section) in the UI with the real keys.
+- [ ] Re-check the README architecture diagram and the real-vs-mock table against what's actually live.
+- [ ] Optional polish: a recorded demo video/GIF, a mobile layout check, and cleaning up the commit author (commits are under "Ndoba Pay Team").
+
+## Nice to have
+- [ ] Persist merchant stock (it's in memory and resets on restart).
+- [ ] Tests for the firewall checks and the audit chain (only the E2E `scenarios.ts` exists now).

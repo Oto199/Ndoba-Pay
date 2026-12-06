@@ -113,7 +113,7 @@ Requirements: Node 20+.
 
 ```bash
 npm install
-cp .env.example .env      # optional: ANTHROPIC_API_KEY, TBC_* sandbox credentials
+cp .env.example .env      # optional: LLM key (DeepSeek, see TASKS.md), TBC_* sandbox credentials
 npm run dev               # 5 services + web UI → http://localhost:5173
 npm run scenarios         # in a second terminal: end-to-end checks
 npm run reset             # wipe demo state (keeps keys and Solana wallets); stop services first
