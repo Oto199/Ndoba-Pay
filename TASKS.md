@@ -30,12 +30,30 @@ No self-service TBC e-commerce sandbox exists: client_id/secret need a registere
 - [ ] Put `TBC_API_KEY`, `TBC_CLIENT_ID` and `TBC_CLIENT_SECRET` (and `TBC_API_BASE` if different) in `.env`.
 - [ ] Test `TbcSandboxRail` in `services/payments/src/rails/`. It's written but has never run against the live sandbox. Check the token, create-payment, callback/webhook and refund calls against TBC's docs. The mock rail must keep working when there are no credentials.
 
-## 3. ✅ Solana: demo uses the simulated ledger (decided 2026-12-06)
-The devnet RPC faucet is closed (HTTP 410), and the web faucet needs a CAPTCHA. Wallets exist locally; to go live later, fund `FAxKvR2CMoMT7cDXNFQdKCVmvqF434C436uSpRGkNNaz` at faucet.solana.com and re-run `npm run setup:solana`. The original brief is kept below.
+## 3. Solana devnet: Claude Gio owns this (important: there is a prize track)
+**Why it matters.** The organisers emailed Oto: Superteam Georgia joined the hackathon with a separate **Solana Track**, prize pool **1,500 USDG** (1st/2nd/3rd). It isn't a separate project: the same Ndoba Pay is judged independently by the GAIA jury and by Superteam, and can win both.
 
+**Solana Track requirements** (from the email, translated):
+- Solana must be a functional part of the product (payment, settlement, authorization, escrow or transaction verification), and the demo must show **the AI agent interacting with it**.
+- **At least one working, verifiable operation on Solana Devnet.**
+- Test funds only. Real money and mainnet payments are not allowed.
+- Only connecting a wallet, showing a balance, or a standalone pay button with no agentic flow is **not enough**.
+- The main hackathon technical requirements still apply.
+- **x402 is allowed**, including x402 on Solana (optional; our flow already uses signed mandates plus a firewall authorization).
+
+**Submission (in addition to the normal hackathon submission), in English** at https://superteam.fun/earn/listing/solana-track-gaia-national-ai-hackathon-2026/ :
+project description, GitHub repo, **demo video including a failure scenario**, a **Solana Devnet transaction signature or Explorer link**, and team member info. Check the listing for the full requirements.
+
+Resources: https://solana.com/developers/docs/payments/agentic-payments · https://solana.com/developers/docs/payments/agentic-payments/x402 · https://faucet.solana.com/ · technical questions: Superteam Georgia on Telegram (https://t.me/mariamgoya).
+
+**Where we are.** The code is ready. The agent pays the foreign shop in our own SPL test token (nUSD) on devnet after the firewall allows it, and the UI already shows a "Solana Explorer" link for devnet payments (agent chat and payments page). The **only blocker is devnet SOL for fees**. The RPC airdrop returns HTTP 410 (closed), and Oto's attempt at the web faucet didn't land. Wallets live in the gitignored `data/solana.json`, so **your clone makes its own wallet**: run the setup and use the address it prints.
+
+Steps:
 - [ ] Run `npm run setup:solana`. It creates throwaway devnet wallets in `data/solana.json` and prints the **agent wallet** address.
 - [ ] The RPC airdrop is usually rate-limited or closed. Get devnet SOL for that address at https://faucet.solana.com (it has a CAPTCHA, so a person has to do it), then run `npm run setup:solana` again. That creates the nUSD mint and balances.
 - [ ] Restart the services. The Solana badge in the sidebar should change from "Simulated" to devnet. Run the foreign-shop scenario.
+- [ ] Save the devnet **transaction signature / Explorer link** for the Superteam form, and show it in the demo video (plus one failure scenario, e.g. injection blocked or card decline).
+- [ ] Faucet tips: choose **devnet** (not testnet); the limit is 2 requests per 8 hours; "Connect your GitHub" on the faucet page raises it. A person must solve the CAPTCHA.
 
 ## 4. Before the demo / submission
 - [ ] Run the full demo path from `PROGRESS.md` (top section) in the UI with the real keys.

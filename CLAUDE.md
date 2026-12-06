@@ -11,6 +11,7 @@ An agentic payments platform for the Georgian market. A shopping agent that spea
   - Agent: **DeepSeek** (`brain-deepseek.ts`) when `DEEPSEEK_API_KEY` is set in `.env`; otherwise the rule-based **DEV MODE** planner (`brain-dev.ts`).
   - TBC: mock TPay rail.
   - Solana: simulated ledger.
+- **Solana is yours now, Claude Gio, and it's high priority.** The organisers announced a separate **Solana Track** (1,500 USDG). It needs at least one real, verifiable devnet transaction inside the agent's flow. The full brief, requirements and submission link are in `TASKS.md` #3. Oto handed this task to you.
 - **We use DeepSeek, not Anthropic, for the LLM.** Ported on 2026-12-06 (`brain-deepseek.ts`, `deepseekChat()` in `packages/shared/src/llm.ts`). The Anthropic path remains as a secondary option. Don't ask the user for an Anthropic key.
 
 ## Run it
