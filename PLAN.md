@@ -28,5 +28,5 @@ and post-purchase refunds/disputes.
 - [x] M5 Post-purchase (photo check, auto refund, dispute packet)
 - [x] M6 Scenario test script: happy path, over-budget approval, injection blocked, decline+recovery, refund
 - [x] M7 Web UI functional (all screens wired)
-- [~] M8 Design polish: Framer Motion animations, Georgian-flavoured premium look
+- [x] M8 Design polish: Framer Motion animations, Georgian-flavoured premium look
 - [x] M9 README (architecture diagram, tradeoffs, errors, scaling, setup, real vs mock), final summary

@@ -14,6 +14,22 @@
   - AP2-style signed mandates, carts and authorizations.
   - README with the architecture diagram, security model, tradeoffs, error handling, scaling, and real vs mock.
 - **Working without keys:** no `ANTHROPIC_API_KEY` yet, so the agent runs in a clearly labelled **DEV MODE** rule-based planner, using the same tools and protocol. TBC uses the mock rail and Solana the simulated rail, both with the same interfaces as the real ones.
+- **Design / animations (Framer Motion):**
+  - Animated borjgali brand mark, page transitions and layout animations everywhere.
+  - Live **trust pipeline** strip (Mandate → MCP shops → Firewall → Bank → Order).
+  - Full-screen **verdict moments**: Firewall ALLOW/DENY, card decline shake, purchase confetti burst.
+  - Firewall **gauntlet**: checks light up one by one, then a verdict stamp.
+  - Audit hash-chain with live SSE, verify sweep and tamper/restore demo.
+  - 3D payment cards, courier progress, photo-scan beam on disputes.
+  - Wax-seal stamp when a mandate is signed.
+- **2-minute demo path:**
+  1. მანდატები → sign.
+  2. აგენტი → 🎧 happy path.
+  3. 💻 laptop → approve in the floating sheet.
+  4. ⌚ red-team injection → firewall DENY → agent recovers.
+  5. 💳 decline → backup card.
+  6. 📦 damaged delivery → დავები shows auto-refund.
+  7. Firewall → "ჯაჭვის შემოწმება", then "tamper".
 - **To switch to real:** see "Needs from you" below. No code changes are needed, only `.env` plus the Solana setup.
 
 ## Needs from you (skipped overnight)
@@ -36,3 +52,4 @@
 - 04:06 Firewall screen: animated 'gauntlet' hero. The latest payment request's policy checks light up one by one under a scan beam, then the verdict is stamped (ALLOW / REQUIRE_APPROVAL / DENY). Checked in the browser.
 - 04:09 Regression: production web build OK. The foreign scenario failed only because the simulated nUSD wallet was drained by repeated test runs (the agent correctly reported the decline). Added a demo top-up (`POST /demo/methods/pm_sol_nusd {balance}`, simulated rail only) used by the scenario script and the UI scenario card. All scenarios pass again.
 - 04:09 Mandate signing now ends with a wine-red wax-seal stamp (borjgali emblem, spring stamp + shockwave). Checked in the browser.
+- 04:11 All milestones M0–M9 done. Loop stopped early: the required scope is complete and verified. Remaining work needs your keys (see "Needs from you").
