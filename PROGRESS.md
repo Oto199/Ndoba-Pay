@@ -1,6 +1,6 @@
 # Progress
 
-> **Continuing this project?** Read `CLAUDE.md` first, then `TASKS.md`.
+> **Claude Gio (continuing from Claude Oto):** read `CLAUDE.md` first, then `TASKS.md`.
 
 ## ☀️ Morning summary (read this first)
 **Status: all 5 required demo scenarios work end-to-end, in the UI and in the automated suite (`npm run scenarios`, all checks passing).**

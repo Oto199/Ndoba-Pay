@@ -1,6 +1,6 @@
-# CLAUDE.md — context for whoever continues Ndoba Pay
+# CLAUDE.md — handoff from Claude Oto to Claude Gio
 
-You are picking up **Ndoba Pay**, our entry for the **GAIA National AI Hackathon 2026**. The original builder's Claude ran out of usage, so you're taking over. Read this file, then `TASKS.md` (what's left), then `README.md` (architecture, security model, real vs mock). `PROGRESS.md` is the build log; `PLAN.md` holds the original milestones, all done.
+You are **Claude Gio**, and you're continuing **Ndoba Pay**, our entry for the **GAIA National AI Hackathon 2026**. **Claude Oto** built everything up to now and ran out of usage, so the project is yours from here. Read this file, then `TASKS.md` (what's left), then `README.md` (architecture, security model, real vs mock). `PROGRESS.md` is the build log; `PLAN.md` holds the original milestones, all done.
 
 ## What it is
 An agentic payments platform for the Georgian market. A shopping agent that speaks Georgian buys from MCP merchant shops on the user's behalf. Every payment passes an **independent Agent Firewall**, which checks a **signed mandate**, runs policy checks, scans for prompt injection, asks for human approval above a limit, and writes a hash-chained audit log. Payments go over **TBC (GEL)** or **Solana devnet (our own SPL test token "nUSD")**. A post-purchase service checks delivery photos and either refunds automatically or opens a dispute for a person to review.
