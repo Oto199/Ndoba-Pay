@@ -241,7 +241,7 @@ docs                   screenshots · Georgian demo script · build log
 
 ## 11. How we built it
 
-Ndoba Pay was built for the **GAIA National AI Hackathon 2026** (agentic payments) and submitted to the **Superteam Georgia Solana Track**. The core platform came together in a five-hour overnight sprint. The DeepSeek port, the live Solana devnet rail and the demo were done the next day. We used AI pair-programming throughout, and the milestone plan and build log are in [`docs/build-log/`](docs/build-log/).
+ Ndoba Pay was built for the **GAIA National AI Hackathon 2026** (agentic payments) and submitted to the **Superteam Georgia Solana Track**. The core platform came together in a five-hour overnight sprint. The DeepSeek port, the live Solana devnet rail and the demo were done the next day. We used AI pair-programming throughout, and the milestone plan and build log are in [`docs/build-log/`](docs/build-log/).
 
 ## Team 7DEX
 
