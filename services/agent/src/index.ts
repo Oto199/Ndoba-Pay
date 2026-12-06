@@ -1,7 +1,9 @@
 import type { Response } from "express";
-import { createApp, finish, h, HttpError, api, audit, newId, hasLLM, Store, PORTS, URLS } from "@ndoba/shared";
+import { createApp, finish, h, HttpError, api, audit, newId, llmProvider, agentModelName, Store, PORTS, URLS } from "@ndoba/shared";
 import { runClaude } from "./brain-claude.ts";
+import { runDeepSeek } from "./brain-deepseek.ts";
 import { runDev } from "./brain-dev.ts";
+import { simulateCompromisedAttempt } from "./redteam.ts";
 import type { AgentEvent, Session } from "./session.ts";
 
 const store = new Store("agent", { sessions: {} as Record<string, Session> });
@@ -17,7 +19,7 @@ function emitter(s: Session) {
 }
 
 const app = createApp("agent");
-app.get("/info", (_req, res) => res.json({ brain: hasLLM() ? "claude" : "dev", model: hasLLM() ? process.env.NDOBA_AGENT_MODEL || "claude-opus-5-5" : null }));
+app.get("/info", (_req, res) => res.json({ brain: llmProvider() ?? "dev", model: agentModelName() }));
 
 app.post("/sessions", h(async (req, res) => {
   const { mandateId, buyer, redTeam } = req.body;
@@ -25,7 +27,7 @@ app.post("/sessions", h(async (req, res) => {
   await api(`${URLS.firewall}/mandates/${mandateId}`); // must exist
   const s: Session = {
     id: newId("ses"), mandateId, buyer: buyer || { name: "ნინო ბერიძე", email: "nino@example.ge", city: "თბილისი", address: "ჭავჭავაძის გამზ. 1" },
-    brain: hasLLM() ? "claude" : "dev", redTeam: Boolean(redTeam), status: "idle", messages: [], events: [], carts: {}, authorizations: {}, orders: [], createdAt: new Date().toISOString(),
+    brain: llmProvider() ?? "dev", redTeam: Boolean(redTeam), status: "idle", messages: [], events: [], carts: {}, authorizations: {}, orders: [], createdAt: new Date().toISOString(),
   };
   store.put("sessions", s.id, s);
   audit({ actor: "agent", type: "session.started", subject: s.id, data: { mandateId, brain: s.brain, redTeam: s.redTeam } });
@@ -47,7 +49,12 @@ app.post("/sessions/:id/messages", h(async (req, res) => {
   emit({ type: "status", status: "running" });
   res.status(202).json({ accepted: true });
   try {
-    if (s.brain === "claude") { s.messages.push({ role: "user", content: text }); await runClaude(s, emit); }
+    if (s.brain === "deepseek" || s.brain === "claude") {
+      // Red-team: the first request starts with a simulated compromised attempt that the real firewall must stop.
+      const note = s.redTeam && s.messages.length === 0 ? await simulateCompromisedAttempt(s, text, emit) : null;
+      (s.messages as any[]).push({ role: "user", content: note ? `${text}\n\n${note}` : text });
+      await (s.brain === "deepseek" ? runDeepSeek(s, emit) : runClaude(s, emit));
+    }
     else await runDev(s, text, emit);
     s.status = "idle";
   } catch (e: any) {

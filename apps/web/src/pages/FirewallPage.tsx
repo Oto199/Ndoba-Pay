@@ -94,7 +94,7 @@ function Scanner() {
   const color = res?.verdict === "malicious" ? "var(--color-danger)" : res?.verdict === "suspicious" ? "var(--color-gold-500)" : "var(--color-vine-400)";
   return (
     <div className="card p-5">
-      <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><ScanSearch size={16} className="text-gold-400" /> Prompt-injection სკანერი <span className="text-[11px] font-normal text-faint">EN/KA rules · hidden text · Claude classifier (თუ გასაღები არის)</span></div>
+      <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><ScanSearch size={16} className="text-gold-400" /> Prompt-injection სკანერი <span className="text-[11px] font-normal text-faint">EN/KA rules · hidden text · LLM classifier (თუ გასაღები არის)</span></div>
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} className="w-full rounded-xl bg-black/30 p-3 font-mono text-xs ring-1 ring-line-strong outline-none focus:ring-gold-500/40" />
       <div className="mt-3 flex items-center gap-4">
         <Button variant="wine" onClick={scan} disabled={busy}><ScanSearch size={15} /> სკანირება</Button>

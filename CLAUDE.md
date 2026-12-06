@@ -8,10 +8,10 @@ An agentic payments platform for the Georgian market. A shopping agent that spea
 ## Status (Dec 2026)
 - All 5 required demo scenarios work end to end, in the UI and in `npm run scenarios`: happy path, over-budget approval, injection blocked, decline + recovery, refund. There are also foreign-shop and security checks.
 - **No real keys yet.** Everything runs on stand-ins that share the real interfaces:
-  - Agent: a rule-based **DEV MODE** planner (`services/agent/src/brain-dev.ts`).
+  - Agent: **DeepSeek** (`brain-deepseek.ts`) when `DEEPSEEK_API_KEY` is set in `.env`; otherwise the rule-based **DEV MODE** planner (`brain-dev.ts`).
   - TBC: mock TPay rail.
   - Solana: simulated ledger.
-- **We will use DeepSeek, not Anthropic, for the LLM.** The LLM code is currently written for the Anthropic SDK (`brain-claude.ts`, `packages/shared/src/llm.ts`). Porting it to DeepSeek is task #1 in `TASKS.md`. Don't ask the user for an Anthropic key.
+- **We use DeepSeek, not Anthropic, for the LLM.** Ported on 2026-12-06 (`brain-deepseek.ts`, `deepseekChat()` in `packages/shared/src/llm.ts`). The Anthropic path remains as a secondary option. Don't ask the user for an Anthropic key.
 
 ## Run it
 ```bash
@@ -31,7 +31,7 @@ URLs use `#page` hashes (`#agent`, `#firewall`, …).
 ## Layout
 | Path | Port | What |
 |---|---|---|
-| `services/agent` | 4000 | Shopping agent: tool loop, MCP clients, SSE trace. Brains: `brain-dev.ts` (offline), `brain-claude.ts` (LLM). Tools are in `tools.ts`. |
+| `services/agent` | 4000 | Shopping agent: tool loop, MCP clients, SSE trace. Brains: `brain-deepseek.ts` (LLM), `brain-claude.ts` (secondary), `brain-dev.ts` (offline). Red-team simulation in `redteam.ts`. Tools are in `tools.ts`. |
 | `services/firewall` | 4100 | Mandates, policy checks, injection scanner, approvals, audit chain (`auditlog.ts`). Independent of the agent. |
 | `services/payments` | 4200 | Rails in `src/rails/`: TBC sandbox + mock, Solana devnet + simulated. Webhooks (HMAC, retries), refunds, single-use proofs. |
 | `services/postpurchase` | 4300 | Delivery photo check, auto refund, dispute packets. |

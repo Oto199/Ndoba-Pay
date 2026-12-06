@@ -144,7 +144,7 @@ function Conversation({ events, running, brain, onPick }: { events: Ev[]; runnin
           </motion.div>
           <h2 className="ka-serif text-2xl font-bold">გამარჯობა! მე ვარ თქვენი ნდობის აგენტი.</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">ვეძებ ქართულ და უცხოურ მაღაზიებში, ვადარებ ფასს, მიწოდებას და შეფასებებს, და ვიხდი მხოლოდ თქვენს მიერ ხელმოწერილი მანდატის ფარგლებში. ყოველ გადახდას ამოწმებს დამოუკიდებელი Firewall.</p>
-          {brain === "dev" && <div className="mx-auto mt-4 max-w-md rounded-xl bg-clay-500/10 px-3 py-2 text-[11px] text-clay-500 ring-1 ring-clay-500/25 ring-inset">DEV MODE: ANTHROPIC_API_KEY არ არის — მუშაობს წესებზე დაფუძნებული სატესტო დამგეგმავი. Claude აგენტი ჩაირთვება გასაღების დამატებისთანავე.</div>}
+          {brain === "dev" && <div className="mx-auto mt-4 max-w-md rounded-xl bg-clay-500/10 px-3 py-2 text-[11px] text-clay-500 ring-1 ring-clay-500/25 ring-inset">DEV MODE: DEEPSEEK_API_KEY არ არის — მუშაობს წესებზე დაფუძნებული სატესტო დამგეგმავი. LLM აგენტი ჩაირთვება გასაღების დამატებისთანავე.</div>}
           <div className="mt-6 grid grid-cols-2 gap-2 text-left sm:grid-cols-3">
             {SCENARIOS.map((s, i) => (
               <motion.button key={s.id} onClick={() => onPick(s)} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.05, ...softSpring }} whileHover={{ y: -3 }}

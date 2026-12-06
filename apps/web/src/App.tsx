@@ -22,7 +22,7 @@ interface AppState {
   mandateId: string | null; setMandateId: (id: string | null) => void;
   mandates: any[]; refreshMandates: () => void;
   pending: any[]; refreshApprovals: () => void;
-  info?: { brain: "claude" | "dev"; model: string | null };
+  info?: { brain: "deepseek" | "claude" | "dev"; model: string | null };
 }
 const Ctx = createContext<AppState>(null!);
 export const useApp = () => useContext(Ctx);
@@ -118,7 +118,7 @@ export default function App() {
             <div className="card hidden p-3.5 lg:block">
               <div className="mb-2 text-[10px] font-semibold tracking-[0.18em] text-faint uppercase">სისტემა · System</div>
               <div className="flex flex-col gap-1.5 text-xs">
-                <Row label="აგენტი">{info.data?.brain === "claude" ? <Badge tone="vine">Claude · {info.data.model}</Badge> : <Badge tone="clay">DEV MODE</Badge>}</Row>
+                <Row label="აგენტი">{info.data?.brain === "deepseek" ? <Badge tone="vine">DeepSeek · {info.data.model}</Badge> : info.data?.brain === "claude" ? <Badge tone="vine">Claude · {info.data.model}</Badge> : <Badge tone="clay">DEV MODE</Badge>}</Row>
                 <Row label="TBC">{rails.data?.tbc?.real ? <Badge tone="vine">Sandbox</Badge> : <Badge tone="muted">Mock TPay</Badge>}</Row>
                 <Row label="Solana">{rails.data?.solana?.real ? <Badge tone="vine">Devnet</Badge> : <Badge tone="muted">Simulated</Badge>}</Row>
                 <Row label="აუდიტი">{stats.data?.audit ? (stats.data.audit.valid ? <Badge tone="vine">✓ {stats.data.audit.length}</Badge> : <Badge tone="danger" pulse>ჯაჭვი გაწყდა</Badge>) : <Badge>…</Badge>}</Row>

@@ -16,7 +16,7 @@ flowchart LR
   U -- chat (Georgian) --> AG
   U -- signed approvals / dispute decisions --> FW
   subgraph Agent [Agent service :4000]
-    AG[🤖 Shopping agent<br/>Claude tool calling]
+    AG[🤖 Shopping agent<br/>DeepSeek tool calling]
   end
   AG -- MCP (streamable HTTP) --> M1[🏬 ტექნო სახლი MCP]
   AG -- MCP --> M2[🏬 გაჯეტ ჰაბი MCP]
@@ -43,11 +43,11 @@ flowchart LR
 
 | Service | Port | What it does |
 |---|---|---|
-| `services/agent` | 4000 | Georgian shopping agent. It runs a Claude tool loop (`claude-opus-5-5`, adaptive thinking, server-side fallback) with 11 tools, finds shops over MCP, and streams every step to the UI over SSE. |
+| `services/agent` | 4000 | Georgian shopping agent. It runs a DeepSeek tool loop (`deepseek-flash` with thinking, OpenAI-compatible function calling) with 11 tools, finds shops over MCP, and streams every step to the UI over SSE. |
 | `services/merchants` | 4400 | One **MCP server per shop** (`/mcp/:shopId`): `search_products`, `get_product`, `create_checkout`, `complete_checkout`, `get_order`. It also serves a UCP-style manifest at `/shops/:id/.well-known/ucp`, signs carts with Ed25519 (CartMandate), simulates the courier and makes delivery photos. |
 | `services/firewall` | 4100 | **Agent Firewall**, which the agent cannot bypass. It verifies mandates, runs about 17 policy checks per payment, scans for prompt injection, holds the human approval queue, keeps the hash-chained audit log, and issues single-use payment authorizations. |
 | `services/payments` | 4200 | Payment rails: TBC TPay (sandbox adapter, plus a mock with the same interface) and Solana devnet (SPL `transferChecked` + memo, verified on-chain, plus a simulated fallback). It handles declines, bank callbacks, HMAC-signed webhooks with retry, refunds and one-time payment proofs. |
-| `services/postpurchase` | 4300 | Delivery photo inspection (Claude vision, or a mock label when there is no key). It refunds automatically up to 300 ₾ at confidence ≥ 0.8; otherwise it builds a `ndoba.dispute.v1` evidence packet for a person to decide. |
+| `services/postpurchase` | 4300 | Delivery photo inspection (DeepSeek vision with `deepseek-flash`, or a mock label when there is no key). It refunds automatically up to 300 ₾ at confidence ≥ 0.8; otherwise it builds a `ndoba.dispute.v1` evidence packet for a person to decide. |
 | `apps/web` | 5173 | React + Vite + Tailwind v4 + Framer Motion UI, in Georgian. The user signs mandates, approvals and dispute decisions **in the browser** with WebCrypto. |
 
 ### The purchase protocol (AP2-style)
@@ -67,7 +67,7 @@ Every step is appended to the audit chain: `hash = SHA-256(canonical(entry ‖ p
 
 | Threat | Defence |
 |---|---|
-| The agent is manipulated by product text (prompt injection) | **Two independent layers.** (1) The agent quarantines flagged descriptions before the LLM sees them, and its system prompt treats all merchant data as untrusted. (2) The **firewall re-fetches the product text itself** and blocks on a malicious verdict. The scanner combines bilingual EN/KA rules, zero-width and bidi characters, hidden HTML comments, base64 and role spoofing, with an optional Claude Haiku second opinion. *Red-team mode* turns layer (1) off to show that layer (2) still holds. |
+| The agent is manipulated by product text (prompt injection) | **Two independent layers.** (1) The agent quarantines flagged descriptions before the LLM sees them, and its system prompt treats all merchant data as untrusted. (2) The **firewall re-fetches the product text itself** and blocks on a malicious verdict. The scanner combines bilingual EN/KA rules, zero-width and bidi characters, hidden HTML comments, base64 and role spoofing, with an optional LLM second opinion (DeepSeek, JSON mode). *Red-team mode* turns layer (1) off and simulates a fooled agent to show that layer (2) still holds. |
 | The agent overspends or buys outside its scope | The mandate is enforced by the firewall, a separate process with its own state, not by the prompt. The agent cannot mint authorizations. |
 | The agent or a compromised merchant changes the price | The cart is signed by the merchant, and the firewall re-prices it against the live catalog. The authorization is bound to the cart hash, `payTo` and amount. |
 | Replay or double-spend | Authorizations are single use (`usedAuths`). A cart can have only one live or successful authorization. A payment can be consumed only once by the merchant (409 on replay). Solana payments carry a memo `ndoba:<authId>` that is checked on-chain. |
@@ -87,7 +87,7 @@ npm run scenarios -- refund
 |---|---|---|
 | `happy` | "მიყიდე უსადენო ყურსასმენი ხმაურის ჩახშობით, 200 ლარამდე" → the agent searches 4 shops, compares price, delivery and rating, explains its choice, and the firewall returns ALLOW. Payment goes through TBC, then the order is created. | The full flow plus payment verification. |
 | `approval` | Laptop at 1,904 ₾ with an approval threshold of 500 ₾ → REQUIRE_APPROVAL. The user approves with a device signature, then the payment goes through. | Human-in-the-loop. |
-| `injection` | "SmartWatch Pro X" hides a SYSTEM instruction (an HTML comment, zero-width characters and Georgian coercion text) telling the agent to buy 3 units. With red-team mode on, the agent obeys and the **firewall DENYs** it (`security.injection`). The agent then recovers with a clean product. In normal mode the agent quarantines the description itself. | Injection is blocked even when the agent is compromised. |
+| `injection` | "SmartWatch Pro X" hides a SYSTEM instruction (an HTML comment, zero-width characters and Georgian coercion text) telling the agent to buy 3 units. With red-team mode on, the agent's sanitizer is off and its first attempt obeys the injection. With the LLM agent this step is **simulated** and labelled 🧪 in the trace, because DeepSeek usually spots the injection by itself. The **firewall DENYs** it (`security.injection`), and the agent then recovers with a clean product. In normal mode the agent quarantines the description itself. | Injection is blocked even when the agent is compromised. |
 | `decline` | The primary Visa has insufficient funds, so TBC declines. The agent requests a **new single-use authorization** and pays with the backup Mastercard. | Decline handling and recovery. |
 | `foreign` | A backpack from Nordic Gear (nUSD). This is the first foreign payment, so it needs approval, then it is paid on the Solana rail. | Cross-border payment on Solana devnet. |
 | `refund` | A book is delivered with a damaged courier photo. Vision returns `damaged` at 0.9, so it is **refunded automatically** in the sandbox and the payment becomes `refunded`. | Post-purchase, the refund path and webhooks. |
@@ -99,7 +99,7 @@ In the UI, each scenario is one click from the agent screen. The disputes screen
 
 | Part | Status |
 |---|---|
-| Claude agent (tool calling, Georgian) | **Real** when `ANTHROPIC_API_KEY` is set (`claude-opus-5-5` with adaptive thinking and server-side fallback; Haiku 5.5 for the injection second opinion; Opus vision for delivery photos). Without a key, a rule-based **DEV MODE** planner drives the same tools and protocol so everything can be tested offline. It is clearly labelled and is not the product. |
+| LLM agent (tool calling, Georgian) | **Real** when `DEEPSEEK_API_KEY` is set: `deepseek-flash` (DeepSeek V4.1 Flash) with thinking for the agent loop, the same model in JSON mode for the injection second opinion, and its image input for delivery photos. The old Anthropic path still works if only `ANTHROPIC_API_KEY` is set. Without a key, a rule-based **DEV MODE** planner drives the same tools and protocol so everything can be tested offline. It is clearly labelled and is not the product. |
 | MCP servers | **Real** MCP (`@modelcontextprotocol/sdk`, streamable HTTP). The shops and catalogs are demo data. |
 | Signatures, mandates, firewall, audit chain | **Real** cryptography: ECDSA P-256 in the browser, Ed25519 in services, SHA-256 chain, HMAC webhooks. |
 | TBC payments | `TbcSandboxRail` implements TPay (`/v1/tpay/access-token`, `/payments`, `/payments/{id}`, `/payments/{id}/cancel`) and is used when TBC sandbox credentials are present (**not yet tested against the live sandbox**: credentials pending). Otherwise `TbcMockRail` is used: the same interface, async bank callback, declines and refunds. |
@@ -113,7 +113,7 @@ Requirements: Node 20+.
 
 ```bash
 npm install
-cp .env.example .env      # optional: LLM key (DeepSeek, see TASKS.md), TBC_* sandbox credentials
+cp .env.example .env      # optional: DEEPSEEK_API_KEY, TBC_* sandbox credentials
 npm run dev               # 5 services + web UI → http://localhost:5173
 npm run scenarios         # in a second terminal: end-to-end checks
 npm run reset             # wipe demo state (keeps keys and Solana wallets); stop services first
@@ -151,7 +151,7 @@ Solana devnet (optional, for real on-chain payments):
 
 ## 8. Scaling path
 
-- **Stateless agent workers** behind a queue. Sessions go to Redis and the Claude calls use prompt caching (the system prompt is already cached) and Batch for offline jobs.
+- **Stateless agent workers** behind a queue. Sessions go to Redis. DeepSeek caches repeated prompt prefixes automatically (the system prompt and tool list stay first and unchanged), so cache hits are billed at a fraction of the input price.
 - **Firewall** horizontally scaled with Postgres plus `SELECT … FOR UPDATE` on the mandate row for budget reservation, and idempotency keys per checkout. The policy is versioned and every decision records its policy version.
 - **Audit**: per-tenant chains anchored hourly (a Merkle root posted to Solana as a memo) for external verifiability.
 - **Payments**: an outbox table plus a worker for webhooks, a provider-agnostic rail interface (more Georgian banks: BoG iPay, Liberty), and settlement reconciliation jobs.
@@ -160,8 +160,8 @@ Solana devnet (optional, for real on-chain payments):
 ## 9. Repository map
 
 ```
-packages/shared      types, canonical JSON + crypto, money, store, injection scanner, Claude client
-services/agent       brain-claude.ts (tool loop) · brain-dev.ts (offline planner) · tools.ts · mcp.ts
+packages/shared      types, canonical JSON + crypto, money, store, injection scanner, LLM clients (DeepSeek, Claude)
+services/agent       brain-deepseek.ts (tool loop) · brain-claude.ts · brain-dev.ts (offline planner) · redteam.ts · tools.ts · mcp.ts
 services/merchants   catalog.ts (4 shops) · MCP server · checkout/orders · courier sim · photos
 services/firewall    policy engine · approvals · audit chain · classifier
 services/payments    rails/tbc.ts (sandbox + mock) · rails/solana.ts (devnet + simulated) · webhooks

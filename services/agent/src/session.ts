@@ -1,5 +1,5 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import type { SignedCart, SignedAuthorization } from "@ndoba/shared";
+import type { SignedCart, SignedAuthorization, DSMessage } from "@ndoba/shared";
 
 export type AgentEvent =
   | { type: "user"; text: string }
@@ -19,11 +19,12 @@ export interface Session {
   id: string;
   mandateId: string;
   buyer: { name: string; email: string; city: string; address: string };
-  brain: "claude" | "dev";
+  brain: "deepseek" | "claude" | "dev";
   /** Red-team mode: the agent's own input sanitizer is switched off to prove the firewall still holds. */
   redTeam: boolean;
   status: "idle" | "running" | "waiting_approval" | "error";
-  messages: Anthropic.Beta.BetaMessageParam[];
+  /** LLM history in the active brain's own format (Anthropic messages or DeepSeek/OpenAI chat messages). */
+  messages: Anthropic.Beta.BetaMessageParam[] | DSMessage[];
   events: (AgentEvent & { seq: number; at: string })[];
   carts: Record<string, SignedCart>;
   authorizations: Record<string, SignedAuthorization>;

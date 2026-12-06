@@ -20,6 +20,17 @@ export const URLS = {
 };
 
 export const env = {
+  /** DeepSeek (our LLM): OpenAI-compatible chat completions with tool calling. Takes priority over Anthropic. */
+  deepseek: {
+    key: process.env.DEEPSEEK_API_KEY || "",
+    base: (process.env.DEEPSEEK_API_BASE || "https://api.deepseek.com").replace(/\/+$/, ""),
+    agentModel: process.env.DEEPSEEK_AGENT_MODEL || "deepseek-flash",
+    fastModel: process.env.DEEPSEEK_FAST_MODEL || "deepseek-flash",
+    /** Must accept image input (deepseek-flash does; deepseek-v4-pro does not). */
+    visionModel: process.env.DEEPSEEK_VISION_MODEL || "deepseek-flash",
+    /** reasoning_effort for the agent loop: none | low | high | max */
+    agentEffort: process.env.DEEPSEEK_AGENT_EFFORT || "high",
+  },
   anthropicKey: process.env.ANTHROPIC_API_KEY || "",
   agentModel: process.env.NDOBA_AGENT_MODEL || "claude-opus-5-5",
   fastModel: process.env.NDOBA_FAST_MODEL || "claude-haiku-5-5",
@@ -33,4 +44,9 @@ export const env = {
   /** Mock FX used for mandate budget accounting of foreign (USD-priced) purchases. */
   usdToGel: Number(process.env.NDOBA_USD_GEL || 2.7),
 };
-export const hasLLM = () => Boolean(env.anthropicKey);
+export type LLMProvider = "deepseek" | "claude";
+/** Which LLM is configured: DeepSeek first, then Anthropic; null means DEV MODE / mock fallbacks. */
+export const llmProvider = (): LLMProvider | null => (env.deepseek.key ? "deepseek" : env.anthropicKey ? "claude" : null);
+export const hasLLM = () => llmProvider() !== null;
+/** Model name the agent loop runs on, for display. */
+export const agentModelName = () => (llmProvider() === "deepseek" ? env.deepseek.agentModel : llmProvider() === "claude" ? env.agentModel : null);

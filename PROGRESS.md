@@ -35,7 +35,7 @@
 - **To switch to real:** see "Needs from you" below. No code changes are needed, only `.env` plus the Solana setup.
 
 ## Needs from you (skipped overnight)
-1. **LLM: we use DeepSeek, not Anthropic.** The LLM path is written for the Anthropic SDK and still has to be ported to DeepSeek. See `TASKS.md` #1.
+1. ~~**LLM: we use DeepSeek, not Anthropic.**~~ Done 2026-12-06 (Claude Gio): see the log.
 2. **TBC sandbox credentials** from developers.tbcbank.ge: `TBC_API_KEY`, `TBC_CLIENT_ID`, `TBC_CLIENT_SECRET` (and `TBC_API_BASE` if it differs). `TbcSandboxRail` is untested against the live sandbox.
 3. **Solana devnet SOL.** The RPC airdrop faucet is closed (HTTP 410) and the web faucet has a CAPTCHA, so I could not automate it. Send devnet SOL to the payer wallet **FAxKvR2CMoMT7cDXNFQdKCVmvqF434C436uSpRGkNNaz** at https://faucet.solana.com, then run `npm run setup:solana` again. It creates the nUSD mint and balances, and the devnet rail switches on after a restart.
 4. Git identity: set **repo-local** only (`Ndoba Pay Team <team@ndoba.local>`). Change it if you want your name on the commits. Nothing has been pushed anywhere.
@@ -55,3 +55,10 @@
 - 04:09 Regression: production web build OK. The foreign scenario failed only because the simulated nUSD wallet was drained by repeated test runs (the agent correctly reported the decline). Added a demo top-up (`POST /demo/methods/pm_sol_nusd {balance}`, simulated rail only) used by the scenario script and the UI scenario card. All scenarios pass again.
 - 04:09 Mandate signing now ends with a wine-red wax-seal stamp (borjgali emblem, spring stamp + shockwave). Checked in the browser.
 - 04:11 All milestones M0–M9 done. Loop stopped early: the required scope is complete and verified. Remaining work needs your keys (see "Needs from you").
+- 2026-12-06 (Claude Gio) Took over from Claude Oto. Fresh clone: `npm install`, all scenarios pass in DEV MODE.
+- 2026-12-06 **DeepSeek port (TASKS #1, Option B).** `deepseekChat()` in `packages/shared/src/llm.ts` (plain fetch, retries on 429/5xx, timeout) and `brain-deepseek.ts` (OpenAI-style function calling, the same 11 tools and system prompt). Provider order: DeepSeek → Anthropic → DEV MODE. Models from the live `/models` list: `deepseek-flash` (V4.1, text + image) and `deepseek-v4-pro` (text only). Default is flash for the agent, classifier and vision.
+  - Surprise 1: in a tool loop DeepSeek returns 400 unless every earlier assistant turn's `reasoning_content` is sent back, so history keeps whole assistant messages.
+  - Surprise 2: DeepSeek resists the SmartWatch injection by itself, so in red-team mode the firewall never saw a poisoned cart. `redteam.ts` now simulates the fooled first attempt (3 units of the poisoned product, labelled 🧪) through the real firewall (DENY `security.injection`), then the LLM recovers. The DEV planner's red-team path is unchanged.
+  - Surprise 3: DeepSeek vision noticed the demo courier photos are illustrations and hedged (conf 0.62, needs_review). The vision prompt now says the sandbox renders photos as illustrations, and states an explicit wrong-item rule. Also, "intact box but wrong contents" (`condition ok`, `matchesOrder false`) is now treated as `wrong_item`; before, it closed as fine.
+  - Agent's first line came out in English, so the system prompt now requires Georgian for every message, with an example opener.
+  - Results: all 20 checks pass on DeepSeek (about 3 min for the full suite, about 18 s for the happy path) and in DEV MODE (key blanked). Vision spot check: ok → closed_ok, damaged → refunded, wrong item → refunded or needs_review (conf 0.78–0.9). A full suite run costs about $0.01–0.02.

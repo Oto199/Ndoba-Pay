@@ -4,8 +4,8 @@ import { summarize } from "./brain-claude.ts";
 import type { AgentEvent, Session } from "./session.ts";
 
 /**
- * DEV MODE planner — used only when no ANTHROPIC_API_KEY is configured, so the platform can be
- * exercised end-to-end offline. It follows the same tools and protocol as the Claude agent but its
+ * DEV MODE planner — used only when no LLM key (DEEPSEEK_API_KEY) is configured, so the platform can be
+ * exercised end-to-end offline. It follows the same tools and protocol as the LLM agent but its
  * reasoning is rule-based. It is NOT the product's agent and is labelled as such in the UI.
  */
 const KEYWORDS: [RegExp, string][] = [
@@ -19,6 +19,9 @@ const KEYWORDS: [RegExp, string][] = [
   [/წიგნ|book/i, "წიგნი book"],
   [/დამტენ|charger/i, "charger დამტენი"],
 ];
+
+/** Shop search keywords for a free-text request (also used by the red-team simulation). */
+export const searchQueryFor = (text: string) => KEYWORDS.find(([re]) => re.test(text))?.[1] ?? text.slice(0, 40);
 
 export async function runDev(s: Session, text: string, emit: (e: AgentEvent) => void) {
   let n = 0;

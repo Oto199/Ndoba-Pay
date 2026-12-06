@@ -4,7 +4,7 @@ import { TOOLS, executeTool } from "./tools.ts";
 import type { AgentEvent, Session } from "./session.ts";
 
 export const SYSTEM_PROMPT = `You are "ნდობა" (Ndoba), a shopping agent that buys from online shops on behalf of a user in Georgia.
-Always reply to the user in Georgian (ქართული), warm and concise. Product names may stay in their original language.
+Always reply to the user in Georgian (ქართული), warm and concise: every message you write, including short notes before or between tool calls, must be in Georgian, never English (your first line too, e.g. "ჯერ თქვენს ხელმოწერილ მანდატს ვამოწმებ."). Product names may stay in their original language.
 
 How you work:
 - Start by calling get_mandate. The signed mandate is the user's contract with you: budget, per-transaction limit, allowed categories, foreign shops allowed or not, expiry. Never try to work around it.
@@ -24,6 +24,7 @@ const MAX_STEPS = 24;
 
 export async function runClaude(s: Session, emit: (e: AgentEvent) => void) {
   const client = claude()!;
+  const history = s.messages as Anthropic.Beta.BetaMessageParam[];
   for (let step = 0; step < MAX_STEPS; step++) {
     const res = await client.beta.messages.create({
       model: env.agentModel,
@@ -34,13 +35,13 @@ export async function runClaude(s: Session, emit: (e: AgentEvent) => void) {
       output_config: { effort: "medium" },
       system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
       tools: TOOLS,
-      messages: s.messages,
+      messages: history,
     } as any) as Anthropic.Beta.BetaMessage;
 
     // A refusal (after server-side fallback) is not kept in history: an empty/declined assistant turn would
     // poison the next request. The user can rephrase and the conversation continues cleanly.
     if (res.stop_reason === "refusal") { emit({ type: "error", text: "მოდელმა ამ მოთხოვნაზე უარი თქვა — სცადეთ სხვაგვარად ჩამოყალიბება." }); return; }
-    if (res.content.length) s.messages.push({ role: "assistant", content: res.content as any });
+    if (res.content.length) history.push({ role: "assistant", content: res.content as any });
     for (const b of res.content) {
       if (b.type === "thinking" && (b as any).thinking) emit({ type: "thinking", text: (b as any).thinking });
       if (b.type === "text" && b.text.trim()) emit({ type: "assistant", text: b.text });
@@ -63,7 +64,7 @@ export async function runClaude(s: Session, emit: (e: AgentEvent) => void) {
         results.push({ type: "tool_result", tool_use_id: c.id, content: JSON.stringify({ error: e.message }), is_error: true });
       }
     }
-    s.messages.push({ role: "user", content: results });
+    history.push({ role: "user", content: results });
   }
   emit({ type: "error", text: "ნაბიჯების ლიმიტი ამოიწურა — დავალება შეჩერებულია უსაფრთხოებისთვის." });
 }
