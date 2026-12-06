@@ -4,6 +4,7 @@ import { Link2, ScanSearch, ShieldCheck, ShieldX, Hourglass, Skull, RotateCcw, S
 import { api, SVC, useEventStream, usePoll } from "../lib/api.ts";
 import { clock, fmtMoney, short } from "../lib/format.ts";
 import { useToast } from "../components/toast.tsx";
+import { Gauntlet } from "../components/Gauntlet.tsx";
 import { AnimatedNumber, Badge, Button, Empty, PageHeader, softSpring, spring } from "../components/ui.tsx";
 
 export default function FirewallPage() {
@@ -28,6 +29,7 @@ export default function FirewallPage() {
           </motion.div>
         ))}
       </div>
+      <Gauntlet d={decisions.data?.[0]} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           <Decisions items={decisions.data ?? []} />
