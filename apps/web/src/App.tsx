@@ -14,6 +14,8 @@ import CasesPage from "./pages/CasesPage.tsx";
 import ShopsPage from "./pages/ShopsPage.tsx";
 
 export type Page = "agent" | "mandates" | "approvals" | "firewall" | "orders" | "cases" | "shops";
+const PAGES: Page[] = ["agent", "mandates", "approvals", "firewall", "orders", "cases", "shops"];
+const fromHash = (): Page => { const h = location.hash.replace(/^#\/?/, "") as Page; return PAGES.includes(h) ? h : "agent"; };
 
 interface AppState {
   page: Page; go: (p: Page) => void;
@@ -36,7 +38,7 @@ const NAV: { id: Page; ka: string; en: string; icon: typeof Bot }[] = [
 ];
 
 export default function App() {
-  const [page, setPage] = useState<Page>(() => (location.hash.slice(1) as Page) || "agent");
+  const [page, setPage] = useState<Page>(fromHash);
   const [mandateId, setMandateIdState] = useState<string | null>(() => localStorage.getItem("ndoba.mandate"));
   const [fp, setFp] = useState("");
   const mandates = usePoll<any[]>(`${SVC.firewall}/mandates`, 4000, []);
@@ -48,7 +50,7 @@ export default function App() {
   const [myX, setMyX] = useState("");
   useEffect(() => { fingerprint().then(setFp); deviceKey().then((k) => setMyX(k.pub.x!)); }, []);
   useEffect(() => { location.hash = page; }, [page]);
-  useEffect(() => { const on = () => setPage((location.hash.slice(1) as Page) || "agent"); addEventListener("hashchange", on); return () => removeEventListener("hashchange", on); }, []);
+  useEffect(() => { const on = () => setPage(fromHash()); addEventListener("hashchange", on); return () => removeEventListener("hashchange", on); }, []);
   const setMandateId = (id: string | null) => { setMandateIdState(id); id ? localStorage.setItem("ndoba.mandate", id) : localStorage.removeItem("ndoba.mandate"); };
   // Fall back to the newest active mandate
   useEffect(() => {
