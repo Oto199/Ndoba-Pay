@@ -23,12 +23,16 @@ Either way:
 - [x] Run `npm run scenarios` with the key set. All checks should pass, including **injection blocked**: the firewall must still DENY even if the LLM is fooled.
 - [x] Update `README.md` ("Real vs mock" table and setup) and `PROGRESS.md`.
 
-## 2. TBC sandbox credentials (GEL payments)
+## 2. ✅ TBC (GEL payments): demo uses the mock rail (decided 2026-12-06)
+No self-service TBC e-commerce sandbox exists: client_id/secret need a registered TBC merchant company, and the "testing" mode is the live API (real cards). We had no one to contact in time, so the demo uses the labelled **Mock TPay** rail, which covers payments, declines, callbacks and refunds. A BIS-sandbox bank-transfer rail was considered and skipped (time). The original brief is kept below.
+
 - [ ] Get sandbox credentials at https://developers.tbcbank.ge (TPay / e-commerce sandbox). **Sandbox only, never production.**
 - [ ] Put `TBC_API_KEY`, `TBC_CLIENT_ID` and `TBC_CLIENT_SECRET` (and `TBC_API_BASE` if different) in `.env`.
 - [ ] Test `TbcSandboxRail` in `services/payments/src/rails/`. It's written but has never run against the live sandbox. Check the token, create-payment, callback/webhook and refund calls against TBC's docs. The mock rail must keep working when there are no credentials.
 
-## 3. Solana devnet (foreign shop, nUSD SPL test token)
+## 3. ✅ Solana: demo uses the simulated ledger (decided 2026-12-06)
+The devnet RPC faucet is closed (HTTP 410), and the web faucet needs a CAPTCHA. Wallets exist locally; to go live later, fund `FAxKvR2CMoMT7cDXNFQdKCVmvqF434C436uSpRGkNNaz` at faucet.solana.com and re-run `npm run setup:solana`. The original brief is kept below.
+
 - [ ] Run `npm run setup:solana`. It creates throwaway devnet wallets in `data/solana.json` and prints the **agent wallet** address.
 - [ ] The RPC airdrop is usually rate-limited or closed. Get devnet SOL for that address at https://faucet.solana.com (it has a CAPTCHA, so a person has to do it), then run `npm run setup:solana` again. That creates the nUSD mint and balances.
 - [ ] Restart the services. The Solana badge in the sidebar should change from "Simulated" to devnet. Run the foreign-shop scenario.
