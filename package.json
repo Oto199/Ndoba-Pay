@@ -4,7 +4,25 @@
   "private": true,
   "type": "module",
   "description": "Ndoba Pay — a trust layer for agentic payments in Georgia",
-  "workspaces": ["packages/*", "services/*", "apps/*"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Oto199/Ndoba-Pay.git"
+  },
+  "keywords": [
+    "agentic-payments",
+    "ai-agent",
+    "mcp",
+    "solana",
+    "ap2",
+    "prompt-injection",
+    "georgia",
+    "firewall"
+  ],
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "apps/*"
+  ],
   "scripts": {
     "dev": "concurrently -k -n merch,fw,pay,post,agent,web -c magenta,red,green,yellow,cyan,blue \"npm:dev -w @ndoba/merchants\" \"npm:dev -w @ndoba/firewall\" \"npm:dev -w @ndoba/payments\" \"npm:dev -w @ndoba/postpurchase\" \"npm:dev -w @ndoba/agent\" \"npm:dev -w @ndoba/web\"",
     "services": "concurrently -k -n merch,fw,pay,post,agent -c magenta,red,green,yellow,cyan \"npm:dev -w @ndoba/merchants\" \"npm:dev -w @ndoba/firewall\" \"npm:dev -w @ndoba/payments\" \"npm:dev -w @ndoba/postpurchase\" \"npm:dev -w @ndoba/agent\"",
