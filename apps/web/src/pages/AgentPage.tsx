@@ -69,7 +69,7 @@ export default function AgentPage() {
 
   const usage = mandate?.usage;
   return (
-    <div className="grid h-[calc(100vh-4rem)] grid-rows-[auto_1fr] gap-5">
+    <div className="grid gap-5 xl:h-[calc(100vh-4rem)] xl:grid-rows-[auto_1fr]">
       {/* Top strip: mandate + controls */}
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={softSpring} className="flex flex-wrap items-center gap-4">
         <div className="mr-auto">
@@ -96,7 +96,7 @@ export default function AgentPage() {
 
       <div className="grid min-h-0 grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_440px]">
         {/* Conversation */}
-        <div className="card flex min-h-0 flex-col overflow-hidden">
+        <div className="card flex h-[70vh] min-h-0 flex-col overflow-hidden xl:h-auto">
           {events.length > 0 && <div className="border-b border-line bg-night/30"><Pipeline events={events} running={running} /></div>}
           <Conversation events={events} running={running} brain={info?.brain} onPick={runScenario} />
           <form onSubmit={(e) => { e.preventDefault(); send(text); }} className="border-t border-line bg-night/40 p-3">
@@ -255,7 +255,7 @@ function Trace({ events, status, redTeam }: { events: Ev[]; status: string; redT
   const items = events.filter((e) => TRACE_META[e.type]);
   useEffect(() => { ref.current?.scrollTo({ top: ref.current.scrollHeight, behavior: "smooth" }); }, [items.length]);
   return (
-    <div className="card flex min-h-0 flex-col overflow-hidden">
+    <div className="card flex h-[60vh] min-h-0 xl:h-auto flex-col overflow-hidden">
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <div>
           <div className="text-sm font-semibold">ცოცხალი კვალი</div>

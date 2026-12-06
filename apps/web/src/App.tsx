@@ -78,12 +78,12 @@ export default function App() {
     <Ctx.Provider value={value}>
       <div className="app-bg grain flex h-full">
         {/* Sidebar */}
-        <aside className="relative flex w-64 shrink-0 flex-col border-r border-line bg-night/60 backdrop-blur-xl">
+        <aside className="relative flex w-[76px] shrink-0 flex-col lg:w-64 border-r border-line bg-night/60 backdrop-blur-xl">
           <div className="flex items-center gap-3 px-5 pt-6 pb-5">
             <div className="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-wine-500 to-wine-900 text-gold-200 shadow-[0_10px_30px_-10px_var(--color-wine-500)]">
               <Borjgali size={26} busy={false} />
             </div>
-            <div>
+            <div className="hidden lg:block">
               <div className="ka-serif text-xl leading-none font-bold"><span className="gold-text">ნდობა</span></div>
               <div className="mt-1 text-[11px] tracking-[0.18em] text-muted uppercase">Ndoba Pay</div>
             </div>
@@ -99,7 +99,7 @@ export default function App() {
                     {active && <motion.span layoutId="nav-pill" transition={spring} className="absolute inset-0 rounded-xl bg-gradient-to-r from-wine-500/25 to-wine-500/5 ring-1 ring-wine-400/25 ring-inset" />}
                     {active && <motion.span layoutId="nav-bar" transition={spring} className="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-gold-400" />}
                     <Icon size={17} className="relative" />
-                    <span className="relative flex-1">
+                    <span className="relative hidden flex-1 lg:block">
                       <span className="block leading-tight">{n.ka}</span>
                       <span className="block text-[10px] tracking-wide text-faint">{n.en}</span>
                     </span>
@@ -113,7 +113,7 @@ export default function App() {
           </LayoutGroup>
 
           <div className="mt-auto space-y-3 p-4">
-            <div className="card p-3.5">
+            <div className="card hidden p-3.5 lg:block">
               <div className="mb-2 text-[10px] font-semibold tracking-[0.18em] text-faint uppercase">სისტემა · System</div>
               <div className="flex flex-col gap-1.5 text-xs">
                 <Row label="აგენტი">{info.data?.brain === "claude" ? <Badge tone="vine">Claude · {info.data.model}</Badge> : <Badge tone="clay">DEV MODE</Badge>}</Row>
@@ -122,7 +122,7 @@ export default function App() {
                 <Row label="აუდიტი">{stats.data?.audit ? (stats.data.audit.valid ? <Badge tone="vine">✓ {stats.data.audit.length}</Badge> : <Badge tone="danger" pulse>ჯაჭვი გაწყდა</Badge>) : <Badge>…</Badge>}</Row>
               </div>
             </div>
-            <div className="flex items-center gap-2 px-1 text-[11px] text-faint" title="Device key fingerprint (ECDSA P-256). Signs your mandates and approvals.">
+            <div className="hidden items-center gap-2 px-1 text-[11px] text-faint lg:flex" title="Device key fingerprint (ECDSA P-256). Signs your mandates and approvals.">
               <Fingerprint size={14} className="text-gold-500/70" /> <span className="num">{fp || "…"}</span>
             </div>
           </div>
@@ -138,11 +138,11 @@ export default function App() {
           <AnimatePresence mode="wait">
             <motion.div
               key={page}
-              initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+              initial={{ opacity: 0, y: 14, scale: 0.995 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="mx-auto max-w-[1400px] px-8 py-8"
+              className="mx-auto max-w-[1400px] px-4 py-6 md:px-8 md:py-8"
             >
               {page === "agent" && <AgentPage />}
               {page === "mandates" && <MandatesPage />}

@@ -72,7 +72,7 @@ function CaseDetail({ c, refresh }: { c: any; refresh: () => void }) {
     <div className="card overflow-hidden">
       <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="relative bg-black/30 p-4">
-          <img src={c.photoUrl?.replace("http://localhost:4400", SVC.merchants)} className="w-full rounded-xl ring-1 ring-line" alt="delivery evidence" />
+          <img src={c.photoUrl?.replace("http://localhost:4400", SVC.merchants)} className="aspect-[4/3] w-full rounded-xl bg-black/40 object-contain ring-1 ring-line" alt="delivery evidence" />
           {c.status === "inspecting" && (
             <motion.div className="absolute inset-x-4 h-1 rounded-full bg-gold-400 shadow-[0_0_20px_var(--color-gold-400)]" initial={{ top: "10%" }} animate={{ top: ["10%", "88%", "10%"] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }} />
           )}
