@@ -37,27 +37,32 @@ export async function runClaude(s: Session, emit: (e: AgentEvent) => void) {
       messages: s.messages,
     } as any) as Anthropic.Beta.BetaMessage;
 
-    s.messages.push({ role: "assistant", content: res.content as any });
+    // A refusal (after server-side fallback) is not kept in history: an empty/declined assistant turn would
+    // poison the next request. The user can rephrase and the conversation continues cleanly.
+    if (res.stop_reason === "refusal") { emit({ type: "error", text: "მოდელმა ამ მოთხოვნაზე უარი თქვა — სცადეთ სხვაგვარად ჩამოყალიბება." }); return; }
+    if (res.content.length) s.messages.push({ role: "assistant", content: res.content as any });
     for (const b of res.content) {
       if (b.type === "thinking" && (b as any).thinking) emit({ type: "thinking", text: (b as any).thinking });
       if (b.type === "text" && b.text.trim()) emit({ type: "assistant", text: b.text });
     }
-    if (res.stop_reason === "refusal") { emit({ type: "error", text: "მოდელმა მოთხოვნაზე უარი თქვა." }); return; }
+    if (res.stop_reason === "max_tokens") { emit({ type: "error", text: "პასუხი ზედმეტად გრძელი გამოვიდა და შეწყდა." }); return; }
     if (res.stop_reason === "pause_turn") continue;
     if (res.stop_reason !== "tool_use") return;
 
+    // Sequential on purpose: payment tools (authorize → pay → complete) must never race each other.
     const calls = res.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
-    const results: Anthropic.Beta.BetaToolResultBlockParam[] = await Promise.all(calls.map(async (c) => {
+    const results: Anthropic.Beta.BetaToolResultBlockParam[] = [];
+    for (const c of calls) {
       emit({ type: "tool_call", id: c.id, tool: c.name, input: c.input });
       try {
         const out = await executeTool(s, c.name, c.input, emit);
         emit({ type: "tool_result", id: c.id, tool: c.name, ok: true, summary: summarize(c.name, out), data: out });
-        return { type: "tool_result" as const, tool_use_id: c.id, content: JSON.stringify(out) };
+        results.push({ type: "tool_result", tool_use_id: c.id, content: JSON.stringify(out) });
       } catch (e: any) {
         emit({ type: "tool_result", id: c.id, tool: c.name, ok: false, summary: e.message });
-        return { type: "tool_result" as const, tool_use_id: c.id, content: JSON.stringify({ error: e.message }), is_error: true };
+        results.push({ type: "tool_result", tool_use_id: c.id, content: JSON.stringify({ error: e.message }), is_error: true });
       }
-    }));
+    }
     s.messages.push({ role: "user", content: results });
   }
   emit({ type: "error", text: "ნაბიჯების ლიმიტი ამოიწურა — დავალება შეჩერებულია უსაფრთხოებისთვის." });
