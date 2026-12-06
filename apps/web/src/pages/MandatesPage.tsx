@@ -118,6 +118,22 @@ export default function MandatesPage() {
             </Button>
             <button onClick={() => setShowJson(!showJson)} className="text-xs text-muted underline-offset-4 hover:text-cream hover:underline">{showJson ? "დამალე" : "ნახე"} payload</button>
           </div>
+          <AnimatePresence>
+            {phase === "done" && (
+              <motion.div className="pointer-events-none absolute inset-0 grid place-items-center bg-ink/40 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <motion.div
+                  initial={{ scale: 2.6, rotate: -30, opacity: 0 }} animate={{ scale: 1, rotate: -8, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 15 }}
+                  className="relative grid size-40 place-items-center rounded-full bg-gradient-to-br from-wine-400 via-wine-700 to-wine-900 text-gold-200 shadow-[0_20px_60px_-10px_var(--color-wine-500),inset_0_-8px_20px_rgba(0,0,0,0.45),inset_0_6px_14px_rgba(255,255,255,0.18)]"
+                >
+                  <div className="absolute inset-3 rounded-full border-2 border-dashed border-gold-400/40" />
+                  <Borjgali size={64} color="var(--color-gold-200)" />
+                  <div className="absolute bottom-6 text-[10px] font-semibold tracking-[0.25em] text-gold-200/90">ნდობა</div>
+                </motion.div>
+                <motion.div className="absolute size-40 rounded-full border-2 border-wine-400" initial={{ scale: 1, opacity: 0.7 }} animate={{ scale: 2.2, opacity: 0 }} transition={{ delay: 0.15, duration: 0.8 }} />
+              </motion.div>
+            )}
+          </AnimatePresence>
           <AnimatePresence>{showJson && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="mt-3 overflow-hidden"><Json value={payloadPreview} /></motion.div>}</AnimatePresence>
         </motion.div>
 
